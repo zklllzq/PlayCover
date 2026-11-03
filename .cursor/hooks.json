@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "/Users/kevincheung/.cursor/skills/req-to-deliver/scripts/graphify-update-guard.sh",
+        "matcher": "graphify",
+        "comment": "req-to-deliver graphify-update-guard"
+      }
+    ]
+  }
+}
