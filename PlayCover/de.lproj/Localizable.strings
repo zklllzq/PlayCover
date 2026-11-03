@@ -473,3 +473,7 @@
 "public.app-category.video" = "Video";
 "public.app-category.weather" = "Weather";
 "public.app-category.none" = "None";
+
+"preferences.source.missing" = "That source is not in the list.";
+"error.sideloadlyMissing" = "Sideloadly is not installed. The exported file is shown in Finder.";
+"error.legacy32Unavailable" = "This is a 32-bit package. PlayCover does not run these older packages.";

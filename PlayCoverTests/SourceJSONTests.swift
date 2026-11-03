@@ -32,6 +32,25 @@ struct SourceJSONTests {
         #expect(source.data.map(\.bundleID) == ["com.example.app"])
     }
 
+    @Test func sourceLinkAddDoesNotOpenTheAddSheet() {
+        let effect = SourceLinkPlanner.plan(action: .add, url: "https://example.com/source.json",
+                                            knownSources: [])
+        #expect(effect.kind == .add("https://example.com/source.json"))
+        #expect(effect.opensAddSheet == false)
+        #expect(effect.missingSource == false)
+    }
+
+    @Test func sourceLinkRemoveAndRefreshRejectUnknownAddresses() {
+        let known = ["https://example.com/source.json"]
+        let remove = SourceLinkPlanner.plan(action: .remove, url: "https://missing.example", knownSources: known)
+        #expect(remove.missingSource)
+        #expect(remove.opensAddSheet == false)
+        let refresh = SourceLinkPlanner.plan(action: .update, url: known[0], knownSources: known)
+        #expect(refresh.kind == .refresh(known[0]))
+        #expect(refresh.missingSource == false)
+        #expect(refresh.opensAddSheet == false)
+    }
+
     @Test func currentFormatWithoutAnIDIsAccepted() throws {
         let entryID = UUID()
         let json = #"{"name": "No ID", "data": \#(appsJSON)}"#

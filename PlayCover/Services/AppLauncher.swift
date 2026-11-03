@@ -56,6 +56,15 @@ final class AppLauncher {
             if await VersionCheck.shared.checkNewVersion(myApp: app) { return }
 
             app.settings.sync()
+
+            if (try? Macho.installRoute(at: app.executable)) == .legacy32 {
+                throw PlayCoverError.legacy32Unavailable
+            }
+
+            if try PlayTools.ensureGuestUIKit(in: app.executable) {
+                try await Shell.signApp(app.executable)
+            }
+
             try await AppSigner.applyFullScreenDeclaration(app)
             try await AppSigner.sealIfNeeded(app)
 

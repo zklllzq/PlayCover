@@ -14,6 +14,7 @@ nonisolated enum PlayCoverError: Error, Sendable {
     case invalidUserDylib
     case invalidSignature
     case launchTimedOut
+    case legacy32Unavailable
 }
 
 extension PlayCoverError: LocalizedError {
@@ -41,6 +42,8 @@ extension PlayCoverError: LocalizedError {
             return NSLocalizedString("error.invalidSignature", comment: "")
         case .launchTimedOut:
             return NSLocalizedString("error.launchTimedOut", comment: "")
+        case .legacy32Unavailable:
+            return NSLocalizedString("error.legacy32Unavailable", comment: "")
         }
     }
 }

@@ -90,40 +90,8 @@ nonisolated enum Installer {
             return nil
         }
         progress.yield(.init(.library, 0.5, 0.55))
-        try await saveEntitlements(app)
-        let machos = resolveValidMachOs(app)
-        app.validMachOs = machos
-
-        progress.yield(.init(.playtools, 0.55, 0.85))
-
-        for macho in machos {
-            if try Macho.isMachoEncrypted(atURL: macho) {
-                throw PlayCoverError.appEncrypted
-            }
-
-            if !export {
-                try Macho.convertMacho(macho)
-                try await Shell.signMacho(macho)
-            }
-        }
-
-        if export {
-            try PlayTools.injectInIPA(app.executable, payload: app.url)
-        } else if installPlayTools {
-            try await PlayTools.installInIPA(app.executable)
-        }
-
-        app.info.applicationCategoryType = applicationType
-
-        if !export {
-            // -rwxr-xr-x
-            try app.executable.setBinaryPosixPermissions(0o755)
-            try removeMobileProvision(app)
-        }
-
-        let info = app.info
-        info.assert(minimumVersion: 11.0)
-        try info.write()
+        try await prepareGuest(app, export: export, installPlayTools: installPlayTools,
+                               applicationType: applicationType, progress: progress)
         progress.yield(.init(.wrapper, 0.85, 0.95))
 
         let finalURL: URL
@@ -137,6 +105,46 @@ nonisolated enum Installer {
 
         try ipa.removeQuarantine(finalURL)
         return finalURL
+    }
+
+    /// 64-bit guests keep the existing convert, inject and sign steps. A 32-bit guest is refused.
+    private static func prepareGuest(_ app: BaseApp, export: Bool, installPlayTools: Bool,
+                                     applicationType: LSApplicationCategoryType,
+                                     progress: AsyncStream<InstallVM.Update>.Continuation) async throws {
+        if (try? Macho.installRoute(at: app.executable)) == .legacy32 {
+            throw PlayCoverError.legacy32Unavailable
+        }
+        try await convertModernGuest(app, export: export, installPlayTools: installPlayTools, progress: progress)
+        app.info.applicationCategoryType = applicationType
+        if !export {
+            try app.executable.setBinaryPosixPermissions(0o755)
+            try removeMobileProvision(app)
+        }
+        let info = app.info
+        info.assert(minimumVersion: 11.0)
+        try info.write()
+    }
+
+    private static func convertModernGuest(_ app: BaseApp, export: Bool, installPlayTools: Bool,
+                                           progress: AsyncStream<InstallVM.Update>.Continuation) async throws {
+        try await saveEntitlements(app)
+        let machos = resolveValidMachOs(app)
+        app.validMachOs = machos
+        progress.yield(.init(.playtools, 0.55, 0.85))
+        for macho in machos {
+            if try Macho.isMachoEncrypted(atURL: macho) {
+                throw PlayCoverError.appEncrypted
+            }
+            if !export {
+                try Macho.convertMacho(macho)
+                try await Shell.signMacho(macho)
+            }
+        }
+        if export {
+            try PlayTools.injectInIPA(app.executable, payload: app.url)
+        } else if installPlayTools {
+            try await PlayTools.installInIPA(app.executable)
+        }
     }
 
     static func fromIPA(detectingAppNameInFolder folderURL: URL) throws -> BaseApp {

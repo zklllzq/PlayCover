@@ -473,3 +473,7 @@
 "public.app-category.video" = "视频";
 "public.app-category.weather" = "天气";
 "public.app-category.none" = "无";
+
+"preferences.source.missing" = "来源列表里没有这个地址。";
+"error.sideloadlyMissing" = "没有安装 Sideloadly。导出的文件已在访达中显示。";
+"error.legacy32Unavailable" = "这是 32 位安装包。PlayCover 不再运行这类老安装包。";
