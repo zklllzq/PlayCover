@@ -14,7 +14,7 @@ import Observation
 final class KeyCoverService {
     static var shared: KeyCoverService { AppEnvironment.shared.keyCover }
 
-    @ObservationIgnored private let preferences: KeyCoverPreferences
+    private let preferences: KeyCoverPreferences
     @ObservationIgnored private let alerts: AlertPresenter
     @ObservationIgnored private let listKeychains: () -> [KeyCoverKey]
 

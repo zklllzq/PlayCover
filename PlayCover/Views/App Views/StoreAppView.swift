@@ -163,18 +163,20 @@ struct StoreAppConditionalView: View {
                         }
                     }
                     Text(app.name)
-                        .foregroundColor(selected?.bundleID == app.bundleID ?
-                                         selectedTextColor : Color.primary)
+                        .foregroundStyle(playCoverSelectionForeground(
+                            isSelected: selected?.bundleID == app.bundleID,
+                            legacy: selectedTextColor))
                     Spacer()
                     Text(app.version)
                         .padding(.horizontal, 15)
                         .foregroundColor(.secondary)
                 }
                 .contentShape(Rectangle())
-                .background(RoundedRectangle(cornerRadius: 4)
-                        .fill(selected?.bundleID == app.bundleID ?
-                              selectedBackgroundColor : Color.clear)
-                        .brightness(-0.2))
+                .background {
+                    PlayCoverSelectionMark(isSelected: selected?.bundleID == app.bundleID,
+                                           fallback: selectedBackgroundColor,
+                                           cornerRadius: 4)
+                }
             } else {
                 LazyVStack {
                     ZStack {
@@ -239,14 +241,14 @@ struct StoreAppConditionalView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 4)
                         .padding(.vertical, 2)
-                        .foregroundColor(selected?.bundleID == app.bundleID ?
-                                         selectedTextColor : Color.primary)
-                        .background(
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(selected?.bundleID == app.bundleID ?
-                                      selectedBackgroundColor : Color.clear)
-                                .brightness(-0.2)
-                        )
+                        .foregroundStyle(playCoverSelectionForeground(
+                            isSelected: selected?.bundleID == app.bundleID,
+                            legacy: selectedTextColor))
+                        .background {
+                            PlayCoverSelectionMark(isSelected: selected?.bundleID == app.bundleID,
+                                                   fallback: selectedBackgroundColor,
+                                                   cornerRadius: 4)
+                        }
                         .help(NSLocalizedString(warningMessage ?? "ipaLibrary.download", comment: ""))
                         .frame(width: 130, height: 20)
                 }

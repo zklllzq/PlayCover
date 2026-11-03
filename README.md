@@ -38,6 +38,8 @@ Welcome to PlayCover! This software is all about allowing you to run iOS apps an
 
 PlayCover works by putting applications through a wrapper which imitates an iPad. This allows the apps to run natively and perform very well.
 
+Version 4.0.0 groups settings into Common, Compatibility, and Account, and turns Discord activity off for newly imported apps. 64-bit packages keep the existing conversion. 32-bit packages are refused.
+
 PlayCover also allows you to map custom touch controls to keyboard, which is not possible in alternative sideloading methods such as Sideloadly. 
 
 These controls include all the essentials, from WASD, camera movement, left and right clicks, and individual keymapping, similar to a popular Android emulator’s keymapping system called Bluestacks.

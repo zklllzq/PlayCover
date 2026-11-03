@@ -17,10 +17,8 @@ struct AppLibraryView: View {
     @State private var searchString = ""
     @State private var isList = UserDefaults.standard.bool(forKey: "AppLibraryView")
     @State private var selected: PlayApp?
-    @State private var showSettings = false
     @State private var showLegacyConvertAlert = false
     @State private var showWrongfileTypeAlert = false
-    @State var showKeymapSheet = false
 
     var body: some View {
         Group {
@@ -78,7 +76,9 @@ struct AppLibraryView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    showSettings.toggle()
+                    if let selected {
+                        AppSettingsPanel.show(app: selected)
+                    }
                 } label: {
                     Image(systemName: "gear")
                 }
@@ -105,14 +105,9 @@ struct AppLibraryView: View {
         .onChange(of: isList) { _, value in
             UserDefaults.standard.set(value, forKey: "AppLibraryView")
         }
-        .sheet(isPresented: $showSettings) {
-            if let selected = selected {
-                AppSettingsView(viewModel: AppSettingsVM(app: selected), showKeymapSheet: $showKeymapSheet)
-            }
-        }
-        .sheet(isPresented: $showKeymapSheet) {
-            if let selected = selected {
-                KeymapView(showKeymapSheet: $showKeymapSheet, viewModel: KeymapViewVM(app: selected))
+        .sheet(isPresented: keymapPresented) {
+            if let app = keymapApp {
+                KeymapView(showKeymapSheet: keymapPresented, viewModel: KeymapViewVM(app: app))
             }
         }
         .onAppear {
@@ -168,6 +163,18 @@ struct AppLibraryView: View {
         }, message: {
             Text("alert.legacyImport.subtitle")
         })
+    }
+
+    private var keymapPresented: Binding<Bool> {
+        Binding(
+            get: { appsVM.keymapBundleID != nil },
+            set: { if !$0 { appsVM.keymapBundleID = nil } }
+        )
+    }
+
+    private var keymapApp: PlayApp? {
+        guard let bundleID = appsVM.keymapBundleID else { return nil }
+        return appsVM.apps.first { $0.info.bundleIdentifier == bundleID }
     }
 
     private func installApp(_ url: URL) {

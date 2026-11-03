@@ -56,8 +56,18 @@ final class AppLauncher {
             if await VersionCheck.shared.checkNewVersion(myApp: app) { return }
 
             app.settings.sync()
+
+            if (try? Macho.installRoute(at: app.executable)) == .legacy32 {
+                throw PlayCoverError.legacy32Unavailable
+            }
+
+            if try PlayTools.ensureGuestUIKit(in: app.executable) {
+                try await Shell.signApp(app.executable)
+            }
+
             try await AppSigner.applyFullScreenDeclaration(app)
             try await AppSigner.sealIfNeeded(app)
+            app.loadDiscordIPC()
 
             // Wait for keychain unlock to finish before continuing
             await keyCover.unlock(for: app)
@@ -184,6 +194,9 @@ final class AppLauncher {
     }
 
     private func disableDisplaySleep() {
+        // The graphics toggle is the only switch for this. Off means the display may sleep
+        // even while the wrapped app is frontmost.
+        guard app.settings.settings.disableTimeout else { return }
         guard displaySleepAssertionID == nil else { return }
 
         let reason = "PlayCover: \(app.info.bundleIdentifier) is disabling sleep" as CFString

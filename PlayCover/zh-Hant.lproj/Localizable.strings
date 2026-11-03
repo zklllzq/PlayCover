@@ -131,7 +131,7 @@
 "settings.picker.iosDevice" = "選擇 iOS 裝置:";
 
 /* %.f */
-"settings.slider.mouseSensitivity" = "滑鼠靈敏度: %.f";
+"settings.slider.mouseSensitivity" = "滑鼠靈敏度: %.0f";
 
 /* (No Comment) */
 "settings.text.customHeight" = "高度";
@@ -407,6 +407,7 @@
 "settings.picker.adaptiveRes.6" = "可調整大小";
 "settings.picker.aspectRatio.custom" = "自訂";
 "settings.picker.aspectRatio.free" = "自由";
+"settings.picker.windowFixMethod" = "修復方式";
 "settings.picker.windowFixMethod.help" = "視窗化顯示修正的方式。如果「正常」下畫面仍被拉伸或錯位，可以試試「備用」。";
 "settings.renameKm" = "重新命名按鍵對應";
 "settings.settings.displayRotation" = "裝置方向";
@@ -453,3 +454,33 @@
 "public.app-category.video" = "影片";
 "public.app-category.weather" = "天氣";
 "public.app-category.none" = "無";
+
+"settings.layer.common" = "常用";
+"settings.layer.compatibility" = "相容";
+"settings.layer.account" = "帳號";
+"settings.layer.compatibility.perApp" = "繞過、除錯、外掛和 Metal 效能面板在每個 App 的「相容」裡。";
+"preferences.source.missing" = "來源列表裡沒有這個網址。";
+"error.sideloadlyMissing" = "沒有安裝 Sideloadly。匯出的檔案已在 Finder 中顯示。";
+"error.legacy32Unavailable" = "這是 32 位元安裝包。PlayCover 不再執行這類舊安裝包。";
+
+"preferences.playTools.askEachTime" = "每次安裝都會詢問要不要加入 PlayTools，下面的預設不生效。";
+"preferences.playTools.useDefault" = "不詢問時，安裝會按上面的預設來決定是否加入 PlayTools。";
+
+"preferences.playTools.install" = "安裝 PlayTools";
+"preferences.playTools.ask" = "每次詢問";
+"preferences.playTools.always" = "總是安裝";
+"preferences.playTools.never" = "不安裝";
+
+"settings.group.keyCover" = "KeyCover";
+"settings.group.playChain" = "PlayChain";
+"settings.group.playTools" = "PlayTools";
+"settings.group.discord" = "Discord";
+"settings.picker.windowFixMethod.unavailable" = "把「解析度」設為「預設解析度」後，才能改修復方式。";
+"settings.slider.resolutionScaler" = "解像度縮放: %.1f";
+"settings.subtitle.resizableBlocksFullScreen" = "把「解析度」改成不是「可調整大小」後，才能改這項。";
+"settings.subtitle.needsKeymapping" = "先打開「啟用鍵盤映射佈局」，才能調靈敏度。";
+"settings.subtitle.needsLLDB" = "先打開「用 LLDB 高性能調試器打開」，才能改這項。";
+"settings.subtitle.needsPlayTools" = "先安裝 PlayTools，才能改這項。";
+"settings.subtitle.needsPlayChain" = "先打開「啟用 PlayChain」，才能改這項。";
+"settings.subtitle.needsDiscord" = "先打開「啟用 Discord 動態」，才能改這項。";
+"settings.subtitle.needsKeyCover" = "先啟用 KeyCover，才能使用這些操作。";

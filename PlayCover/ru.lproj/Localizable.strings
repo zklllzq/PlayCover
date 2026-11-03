@@ -137,7 +137,7 @@
 "settings.picker.iosDevice" = "iOS устройство:";
 
 /* %.f */
-"settings.slider.mouseSensitivity" = "Чувствительность мыши: %.f";
+"settings.slider.mouseSensitivity" = "Чувствительность мыши: %.0f";
 
 /* (No Comment) */
 "settings.text.applicationID" = "ID Приложения";
@@ -427,6 +427,7 @@
 "settings.picker.adaptiveRes.6" = "Resizable";
 "settings.picker.aspectRatio.custom" = "Custom";
 "settings.picker.aspectRatio.free" = "Free";
+"settings.picker.windowFixMethod" = "Window fix method";
 "settings.picker.windowFixMethod.help" = "How the windowed display fix is applied. Try Alternate if Normal still shows a stretched or misplaced picture.";
 "settings.renameKm" = "Rename Keymapping";
 "settings.settings.displayRotation" = "Device Orientation";
@@ -473,3 +474,33 @@
 "public.app-category.video" = "Video";
 "public.app-category.weather" = "Weather";
 "public.app-category.none" = "None";
+
+"settings.layer.common" = "Common";
+"settings.layer.compatibility" = "Compatibility";
+"settings.layer.account" = "Account";
+"settings.layer.compatibility.perApp" = "Bypass, debugger, plugins, and Metal controls are in each app's Compatibility section.";
+"preferences.source.missing" = "That source is not in the list.";
+"error.sideloadlyMissing" = "Sideloadly is not installed. The exported file is shown in Finder.";
+"error.legacy32Unavailable" = "This is a 32-bit package. PlayCover does not run these older packages.";
+
+"preferences.playTools.askEachTime" = "Each install asks whether to add PlayTools. The default below is not used.";
+"preferences.playTools.useDefault" = "When the question is off, installs use the default above.";
+
+"preferences.playTools.install" = "Install PlayTools";
+"preferences.playTools.ask" = "Ask each time";
+"preferences.playTools.always" = "Always install";
+"preferences.playTools.never" = "Don't install";
+
+"settings.group.keyCover" = "KeyCover";
+"settings.group.playChain" = "PlayChain";
+"settings.group.playTools" = "PlayTools";
+"settings.group.discord" = "Discord";
+"settings.picker.windowFixMethod.unavailable" = "Set Resolution to Default before changing the window fix method.";
+"settings.slider.resolutionScaler" = "Resolution scaler: %.1f";
+"settings.subtitle.resizableBlocksFullScreen" = "Set Resolution to something other than Resizable before changing this.";
+"settings.subtitle.needsKeymapping" = "Turn on keymapping before changing sensitivity.";
+"settings.subtitle.needsLLDB" = "Turn on Launch with LLDB before changing this.";
+"settings.subtitle.needsPlayTools" = "Install PlayTools before changing this.";
+"settings.subtitle.needsPlayChain" = "Turn on PlayChain before changing this.";
+"settings.subtitle.needsDiscord" = "Turn on Discord activity before changing this.";
+"settings.subtitle.needsKeyCover" = "Turn on KeyCover before using these actions.";

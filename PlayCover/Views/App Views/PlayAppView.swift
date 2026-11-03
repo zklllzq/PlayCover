@@ -7,6 +7,8 @@ import SwiftUI
 
 struct PlayAppView: View {
 
+    @Environment(AppsVM.self) private var apps
+
     @Binding var selectedBackgroundColor: Color
     @Binding var selectedTextColor: Color
     @Binding var selected: PlayApp?
@@ -35,7 +37,7 @@ struct PlayAppView: View {
             })
             .contextMenu {
                 Button("playapp.settings", systemImage: "gear", action: {
-                    viewModel.showSettings.toggle()
+                    AppSettingsPanel.show(app: viewModel.app)
                 })
                 Button("playapp.openCache", systemImage: "folder", action: {
                     viewModel.app.openAppCache()
@@ -43,10 +45,10 @@ struct PlayAppView: View {
                 Button("playapp.showInFinder", systemImage: "finder", action: {
                     viewModel.app.showInFinder()
                 })
-                Divider()
-                Group {
+                if viewModel.app.usesPlayTools {
+                    Divider()
                     Button("playapp.keymap", systemImage: "keyboard", action: {
-                        viewModel.showKeymapSheet.toggle()
+                        apps.keymapBundleID = viewModel.app.info.bundleIdentifier
                     })
                 }
                 Divider()
@@ -58,9 +60,11 @@ struct PlayAppView: View {
                     Button("playapp.clearPreferences", systemImage: "clear", action: {
                         viewModel.showClearPreferencesAlert.toggle()
                     })
-                    Button("playapp.clearPlayChain", systemImage: "clear", action: {
-                        viewModel.showClearPlayChainAlert.toggle()
-                    })
+                    if viewModel.app.usesPlayTools {
+                        Button("playapp.clearPlayChain", systemImage: "clear", action: {
+                            viewModel.showClearPlayChainAlert.toggle()
+                        })
+                    }
                 }
                 Divider()
                 Button("playapp.delete", systemImage: "trash", action: {
@@ -81,13 +85,6 @@ struct PlayAppView: View {
                     viewModel.showClearPlayChainAlert.toggle()
                 }
                 Button("button.Cancel", role: .cancel) { }
-            }
-            .sheet(isPresented: $viewModel.showSettings) {
-                AppSettingsView(viewModel: AppSettingsVM(app: viewModel.app),
-                                showKeymapSheet: $viewModel.showKeymapSheet)
-            }
-            .sheet(isPresented: $viewModel.showKeymapSheet) {
-                KeymapView(showKeymapSheet: $viewModel.showKeymapSheet, viewModel: KeymapViewVM(app: viewModel.app))
             }
     }
 
@@ -149,9 +146,10 @@ struct PlayAppConditionalView: View {
                     .padding(.vertical, 5)
 
                     Text(app.name)
-                        .foregroundColor(selected?.url == app.url ?
-                                         selectedTextColor : Color.primary)
-                    if !(hasPlayTools ?? true) {
+                        .foregroundStyle(playCoverSelectionForeground(
+                            isSelected: selected?.url == app.url,
+                            legacy: selectedTextColor))
+                    if showsMissingPlayToolsMark {
                         Image(systemName: "exclamationmark.triangle")
                             .padding(.leading, 15)
                             .help("settings.noPlayTools")
@@ -167,12 +165,11 @@ struct PlayAppConditionalView: View {
                         .foregroundColor(.secondary)
                 }
                 .contentShape(Rectangle())
-                .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(selected?.url == app.url ?
-                            selectedBackgroundColor : Color.clear)
-                        .brightness(-0.2)
-                    )
+                .background {
+                    PlayCoverSelectionMark(isSelected: selected?.url == app.url,
+                                           fallback: selectedBackgroundColor,
+                                           cornerRadius: 4)
+                }
             } else {
                 LazyVStack {
                     Group {
@@ -194,7 +191,7 @@ struct PlayAppConditionalView: View {
                     .frame(width: 60, height: 60)
 
                     let noPlayToolsWarning = Text(
-                        (hasPlayTools ?? true) ? "" : "\(Image(systemName: "exclamationmark.triangle"))  "
+                        showsMissingPlayToolsMark ? "\(Image(systemName: "exclamationmark.triangle"))  " : ""
                     )
                     HStack {
                         Text("\(noPlayToolsWarning)\(app.name)")
@@ -202,15 +199,15 @@ struct PlayAppConditionalView: View {
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 2)
-                            .foregroundColor(selected?.url == app.url ?
-                                             selectedTextColor : Color.primary)
-                            .background(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(selected?.url == app.url ?
-                                          selectedBackgroundColor : Color.clear)
-                                    .brightness(-0.2)
-                            )
-                            .help(!(hasPlayTools ?? true) ? "settings.noPlayTools" : "")
+                            .foregroundStyle(playCoverSelectionForeground(
+                                isSelected: selected?.url == app.url,
+                                legacy: selectedTextColor))
+                            .background {
+                                PlayCoverSelectionMark(isSelected: selected?.url == app.url,
+                                                       fallback: selectedBackgroundColor,
+                                                       cornerRadius: 4)
+                            }
+                            .help(showsMissingPlayToolsMark ? "settings.noPlayTools" : "")
                             .frame(height: 20)
                         if showStartingProgress {
                             ProgressView()
@@ -230,5 +227,12 @@ struct PlayAppConditionalView: View {
             hasPlayTools = app.hasPlayTools()
             showStartingProgress = app.isStarting
         }
+    }
+
+    /// A 32-bit executable never contains PlayTools. That missing dylib is not
+    /// a broken 64-bit install, so the library does not mark it as an error.
+    private var showsMissingPlayToolsMark: Bool {
+        guard hasPlayTools == false else { return false }
+        return (try? Macho.installRoute(at: app.executable)) != .legacy32
     }
 }

@@ -33,6 +33,25 @@ final class InstallPreferences {
         didSet { defaults.set(showAppStorePopup, forKey: Keys.showAppStorePopup) }
     }
 
+    var playToolsChoice: PlayToolsInstallChoice {
+        get {
+            if showInstallPopup { return .ask }
+            return alwaysInstallPlayTools ? .always : .never
+        }
+        set {
+            switch newValue {
+            case .ask:
+                showInstallPopup = true
+            case .always:
+                showInstallPopup = false
+                alwaysInstallPlayTools = true
+            case .never:
+                showInstallPopup = false
+                alwaysInstallPlayTools = false
+            }
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -48,44 +67,56 @@ final class InstallPreferences {
     }
 }
 
-struct InstallSettings: View {
+enum PlayToolsInstallChoice: String, CaseIterable, Identifiable {
+    case ask
+    case always
+    case never
+
+    var id: String { rawValue }
+
+    var titleKey: String {
+        switch self {
+        case .ask: "preferences.playTools.ask"
+        case .always: "preferences.playTools.always"
+        case .never: "preferences.playTools.never"
+        }
+    }
+}
+
+struct DefaultAppCategoryRow: View {
     @Environment(InstallPreferences.self) private var installPreferences
 
     var body: some View {
         @Bindable var installPreferences = installPreferences
-        VStack(alignment: .leading) {
-            HStack {
-                Text("settings.applicationCategoryType")
-                Spacer()
-                Picker("", selection: $installPreferences.defaultAppType) {
-                    ForEach(LSApplicationCategoryType.allCases, id: \.rawValue) { value in
-                        Text(value.localizedName)
-                            .tag(value)
-                    }
-                }
-                .frame(width: 225)
+        Picker("settings.applicationCategoryType", selection: $installPreferences.defaultAppType) {
+            ForEach(LSApplicationCategoryType.allCases, id: \.rawValue) { value in
+                Text(value.localizedName)
+                    .tag(value)
             }
-            Spacer()
-                .frame(height: 20)
-            Toggle("preferences.toggle.showAppStorePopup", isOn: $installPreferences.showAppStorePopup)
-            Spacer()
-                .frame(height: 20)
-            Toggle("preferences.toggle.showInstallPopup", isOn: $installPreferences.showInstallPopup)
-            GroupBox {
-                VStack {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Toggle("preferences.toggle.alwaysInstallPlayTools",
-                                   isOn: $installPreferences.alwaysInstallPlayTools)
-                        }
-                        Spacer()
-                    }
-                    Spacer()
-                        .frame(height: 20)
-                }
-            }.disabled(installPreferences.showInstallPopup)
         }
-        .padding(20)
-        .frame(width: 600, height: 200)
+        .pickerStyle(.menu)
+    }
+}
+
+struct AppStoreWarningRow: View {
+    @Environment(InstallPreferences.self) private var installPreferences
+
+    var body: some View {
+        @Bindable var installPreferences = installPreferences
+        Toggle("preferences.toggle.showAppStorePopup", isOn: $installPreferences.showAppStorePopup)
+    }
+}
+
+struct PlayToolsInstallRow: View {
+    @Environment(InstallPreferences.self) private var installPreferences
+
+    var body: some View {
+        @Bindable var installPreferences = installPreferences
+        Picker("preferences.playTools.install", selection: $installPreferences.playToolsChoice) {
+            ForEach(PlayToolsInstallChoice.allCases) { choice in
+                Text(LocalizedStringKey(choice.titleKey)).tag(choice)
+            }
+        }
+        .pickerStyle(.menu)
     }
 }

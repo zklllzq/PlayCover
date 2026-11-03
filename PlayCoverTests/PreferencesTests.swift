@@ -38,6 +38,24 @@ struct PreferencesTests {
         #expect(reloaded.defaultAppType == .games)
     }
 
+    @Test func playToolsChoiceIsOneMenuNotTwoSwitches() throws {
+        let preferences = InstallPreferences(defaults: try makeDefaults())
+
+        preferences.playToolsChoice = .ask
+        #expect(preferences.showInstallPopup)
+        #expect(preferences.playToolsChoice == .ask)
+
+        preferences.playToolsChoice = .always
+        #expect(preferences.showInstallPopup == false)
+        #expect(preferences.alwaysInstallPlayTools)
+        #expect(preferences.playToolsChoice == .always)
+
+        preferences.playToolsChoice = .never
+        #expect(preferences.showInstallPopup == false)
+        #expect(preferences.alwaysInstallPlayTools == false)
+        #expect(preferences.playToolsChoice == .never)
+    }
+
     @Test func uninstallPreferencesRoundTripThroughKeyPaths() throws {
         let defaults = try makeDefaults()
         let preferences = UninstallPreferences(defaults: defaults)

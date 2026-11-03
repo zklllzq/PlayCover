@@ -36,6 +36,8 @@ final class AppsVM {
     var apps: [PlayApp] = []
     var searchText: String = ""
     var updatingApps = true
+    /// Bundle id of the app whose keymap sheet the library should present.
+    var keymapBundleID: String?
 
     func fetchApps() {
         Task { @MainActor in

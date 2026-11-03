@@ -46,6 +46,45 @@ struct MachoTests {
 
         #expect(try Macho.isMachoValidArch(url))
         #expect(try Macho.isMachoEncrypted(atURL: url) == false)
+
+        let converted = try Data(contentsOf: url)
+        var sawCatalyst = false
+        _ = try Macho.iterateLoadCommands(binary: converted) { offset, shouldSwap in
+            let command = converted.extract(load_command.self, offset: offset, swapped: shouldSwap)
+            guard command.cmd == UInt32(LC_BUILD_VERSION) else { return false }
+            let version = converted.extract(build_version_command.self, offset: offset, swapped: shouldSwap)
+            #expect(version.platform == UInt32(PLATFORM_MACCATALYST))
+            #expect(version.minos == 0x000b0000)
+            #expect(version.sdk == 0x000e0000)
+            sawCatalyst = true
+            return true
+        }
+        #expect(sawCatalyst)
+    }
+
+    @Test func installRouteLeavesNonArm64OffTheConverter() throws {
+        let header = mach_header(magic: MH_MAGIC, cputype: CPU_TYPE_ARM, cpusubtype: 0,
+                                 filetype: UInt32(MH_EXECUTE), ncmds: 0, sizeofcmds: 0, flags: 0)
+        let url = try temporaryFile(contents: bytes(of: header))
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(try Macho.installRoute(at: url) == .legacy32)
+    }
+
+    @Test func reads32BitEncryptionWithoutCallingTheBinaryCorrupt() throws {
+        let clear = try temporaryFile(contents: Self.thinArmBinary(cryptid: 0))
+        let encrypted = try temporaryFile(contents: Self.thinArmBinary(cryptid: 1))
+        defer {
+            try? FileManager.default.removeItem(at: clear)
+            try? FileManager.default.removeItem(at: encrypted)
+        }
+        #expect(try Macho.isMachoEncrypted(atURL: clear) == false)
+        #expect(try Macho.isMachoEncrypted(atURL: encrypted))
+    }
+
+    @Test func legacyExecutableReportsPlayToolsAbsent() throws {
+        let url = try temporaryFile(contents: Self.thinArmBinary(cryptid: 0))
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(try PlayTools.installedInExec(atURL: url) == false)
     }
 
     @Test func readsLoadCommandsOfByteSwappedBinary() throws {
@@ -109,6 +148,20 @@ struct MachoTests {
         data.append(bytes(of: version.byteSwapped))
         data.append(bytes(of: encryption.byteSwapped))
         // Load commands must end before the end of the file.
+        data.append(Data(count: 64))
+        return data
+    }
+
+    /// A thin 32-bit ARM executable with one encryption command. The header is 28 bytes, not 32.
+    private static func thinArmBinary(cryptid: UInt32) -> Data {
+        let encryption = encryption_info_command(cmd: UInt32(LC_ENCRYPTION_INFO),
+                                                 cmdsize: UInt32(MemoryLayout<encryption_info_command>.size),
+                                                 cryptoff: 0, cryptsize: 0, cryptid: cryptid)
+        let header = mach_header(magic: MH_MAGIC, cputype: CPU_TYPE_ARM, cpusubtype: 0,
+                                 filetype: UInt32(MH_EXECUTE), ncmds: 1,
+                                 sizeofcmds: encryption.cmdsize, flags: 0)
+        var data = bytes(of: header)
+        data.append(bytes(of: encryption))
         data.append(Data(count: 64))
         return data
     }

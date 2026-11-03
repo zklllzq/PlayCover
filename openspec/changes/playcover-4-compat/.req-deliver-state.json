@@ -1,0 +1,289 @@
+{
+  "phase": "5",
+  "last_hard_stop": "STOP_4",
+  "change": "playcover-4-compat",
+  "gates": {
+    "init": "start-phase1",
+    "stop1": "next-critic",
+    "stop2": "next-propose",
+    "stop3": "next-audit",
+    "stop4": "prep-apply",
+    "dev": "start-apply"
+  },
+  "decisions": [
+    {
+      "id": "init-project-root",
+      "value": "playcover",
+      "label": "这个项目：PlayCover",
+      "status": "active"
+    },
+    {
+      "id": "init-change-name",
+      "value": "playcover-4-compat",
+      "label": "就叫：升到 4.0，并补兼容与设置",
+      "status": "active"
+    },
+    {
+      "id": "init-git-branch",
+      "value": "create-branch",
+      "label": "帮我拉一条新分支（建议）",
+      "status": "active"
+    },
+    {
+      "id": "init-explore-path",
+      "value": "explore-then-analyst",
+      "label": "先看代码，再把需求讲清楚（建议）",
+      "status": "active"
+    },
+    {
+      "id": "init-gate",
+      "value": "start-phase1",
+      "label": "可以，开始摸需求（建议）",
+      "status": "active"
+    },
+    {
+      "id": "stop1-d-settings-layers",
+      "value": "accept-assumption",
+      "label": "按现在的理解先走（建议）",
+      "note": "三层：常用、兼容、账号",
+      "status": "active"
+    },
+    {
+      "id": "stop1-d-ios-range",
+      "value": "require-32bit",
+      "label": "32位的也要支持",
+      "note": "用户自由输入，不是原选项。覆盖「32位不支持」的理解。",
+      "status": "active"
+    },
+    {
+      "id": "stop1-d-game-special",
+      "value": "accept-assumption",
+      "label": "按现在的理解先走（建议）",
+      "note": "这次不动已编译库里的游戏特例",
+      "status": "active"
+    },
+    {
+      "id": "stop1-d-architecture",
+      "value": "need-user-input",
+      "label": "这个我得先说清楚",
+      "status": "superseded",
+      "supersededBy": "stop1-d-architecture-detail"
+    },
+    {
+      "id": "stop1-d-architecture-detail",
+      "value": "boundary-only",
+      "label": "只整理这次会改到的地方，例如启动、设置页和安装，别的不动",
+      "status": "active"
+    },
+    {
+      "id": "stop1-d-url",
+      "value": "accept-assumption",
+      "label": "按现在的理解先走（建议）",
+      "note": "沿用已注册的链接名字，补完删除来源和更新来源",
+      "status": "active"
+    },
+    {
+      "id": "stop1-surface",
+      "value": "macos-app",
+      "label": "macOS应用",
+      "note": "用户自由输入。改现有 Mac 应用。",
+      "status": "active"
+    },
+    {
+      "id": "stop1-gate",
+      "value": "next-critic",
+      "label": "去挑需求漏洞（建议）",
+      "status": "active"
+    },
+    {
+      "id": "stop2-d-1",
+      "value": "require-32bit-any-means",
+      "label": "必须支持，无论使用什么方式，给我想办法，包括从GitHub找到对应的能力库",
+      "note": "用户自由输入，不是原选项。32位必须支持，允许引入外部能力库。",
+      "status": "active"
+    },
+    {
+      "id": "stop2-d-2",
+      "value": "must-fix-before-propose",
+      "label": "写方案前必须先改",
+      "note": "现有能玩的安装转换路径保持原样，新路径另加。",
+      "status": "active"
+    },
+    {
+      "id": "stop2-d-3",
+      "value": "accept-risk",
+      "label": "接受这个风险，先往下",
+      "note": "Discord 默认关只作用于新导入；已保存为开的不改。",
+      "status": "active"
+    },
+    {
+      "id": "stop2-d-4",
+      "value": "must-fix-before-propose",
+      "label": "写方案前必须先改",
+      "note": "方案必须写明全局设置放进哪一层。",
+      "status": "active"
+    },
+    {
+      "id": "stop2-d-5",
+      "value": "must-fix-before-propose",
+      "label": "写方案前必须先改",
+      "note": "更新来源定义为按地址重新拉取，不改地址。",
+      "status": "active"
+    },
+    {
+      "id": "stop2-gate",
+      "value": "next-propose",
+      "label": "可以，去写方案（建议）",
+      "status": "active"
+    },
+    {
+      "id": "stop3-d-32bit-runtime",
+      "value": "full-run",
+      "label": "不只是能看见的窗口，而且是能真正正常地运行",
+      "status": "active"
+    },
+    {
+      "id": "stop3-d-layers",
+      "value": "layers-ok",
+      "label": "就按这个放",
+      "status": "active"
+    },
+    {
+      "id": "stop3-surface",
+      "value": "macos-native",
+      "label": "Mac 电脑",
+      "status": "active"
+    },
+    {
+      "id": "stop3-visual-review",
+      "value": "visual-review-no",
+      "label": "不要出图，只看文字方案（建议）",
+      "status": "active"
+    },
+    {
+      "id": "stop3-gate",
+      "value": "next-audit",
+      "label": "可以，去审方案（建议）",
+      "status": "active"
+    },
+    {
+      "id": "stop4-audit-depth",
+      "value": "recommended",
+      "label": "按建议审：代码健康、值不值得做、界面文字说明、实现和测试（建议）",
+      "status": "active"
+    },
+    {
+      "id": "stop4-d-32bit-fallback",
+      "value": "confirm",
+      "label": "就按现在的方案",
+      "note": "32位做不到则该项未完成，文档不写成已支持，其余照做。",
+      "status": "active"
+    },
+    {
+      "id": "stop4-gate",
+      "value": "prep-apply",
+      "label": "可以，准备开始写代码（建议）",
+      "status": "active"
+    },
+    {
+      "id": "dev-gate",
+      "value": "start-apply",
+      "label": "开始写代码（建议）",
+      "status": "active"
+    }
+  ],
+  "effective_decisions": {
+    "init-project-root": "playcover",
+    "init-change-name": "playcover-4-compat",
+    "init-git-branch": "create-branch",
+    "init-explore-path": "explore-then-analyst",
+    "init-gate": "start-phase1",
+    "stop1-d-settings-layers": "accept-assumption",
+    "stop1-d-ios-range": "require-32bit",
+    "stop1-d-game-special": "accept-assumption",
+    "stop1-d-architecture": "boundary-only",
+    "stop1-d-architecture-detail": "boundary-only",
+    "stop1-d-url": "accept-assumption",
+    "stop1-surface": "macos-app",
+    "stop1-gate": "next-critic",
+    "stop2-d-1": "require-32bit-any-means",
+    "stop2-d-2": "must-fix-before-propose",
+    "stop2-d-3": "accept-risk",
+    "stop2-d-4": "must-fix-before-propose",
+    "stop2-d-5": "must-fix-before-propose",
+    "stop2-gate": "next-propose",
+    "stop3-d-32bit-runtime": "full-run",
+    "stop3-d-layers": "layers-ok",
+    "stop3-surface": "macos-native",
+    "stop3-visual-review": "visual-review-no",
+    "stop3-gate": "next-audit",
+    "stop4-audit-depth": "recommended",
+    "stop4-d-32bit-fallback": "confirm",
+    "stop4-gate": "prep-apply",
+    "dev-gate": "start-apply"
+  },
+  "scope_revision": {
+    "reason": "32位完成标准从「能看见的窗口」改为「能正常运行」：进程保持运行、画面持续更新、能响应该应用自己的操作。",
+    "added_at": "2026-11-01T22:50:00+08:00",
+    "invalidated_gates": [],
+    "kept_decision_ids": [
+      "stop2-d-1",
+      "stop2-d-2",
+      "stop2-gate",
+      "stop1-surface"
+    ],
+    "reask_decision_ids": [],
+    "explored": true
+  },
+  "project_root": "/Users/kevincheung/Desktop/Cursor/PlayCover",
+  "git_branch": {
+    "name": "req/playcover-4-compat",
+    "created_by_skill": true
+  },
+  "build_clean": null,
+  "project_memory": {
+    "exists": false,
+    "path": null
+  },
+  "okf_knowledge": {
+    "exists": false
+  },
+  "visual_preview": {
+    "enabled": false,
+    "required": false,
+    "opt_out_reason": "user-stop3-visual-review-no",
+    "approved": true,
+    "platforms": [
+      "macos"
+    ],
+    "baseline_status": null,
+    "capture_mode": null,
+    "pending_screens": [],
+    "current_screen_id": null
+  },
+  "version_bump": {
+    "requested": true,
+    "marketing_version": "4.0.0",
+    "current_project_version": "40001",
+    "from": {
+      "marketing_version": "3.1.0",
+      "current_project_version": "1633"
+    },
+    "authorized": true
+  },
+  "graphify_bootstrap": "ok",
+  "graphify_query": "109 nodes from PlayTools and UpdateScheme.Version; not converged to 3 entries",
+  "investigator": "skipped",
+  "skip_specs": false,
+  "doc_refresh": {
+    "readme": "README.md",
+    "upgrade": "UPGRADE.md",
+    "upgrade_exists": false
+  },
+  "openspec_validate": {
+    "phase3": "passed"
+  },
+  "surface_draft": "macos-native",
+  "surface": "macos-native",
+  "audit_verdict": "可实施"
+}

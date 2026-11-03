@@ -122,5 +122,6 @@ struct PlayCoverApp: App {
             PlayCoverSettingsView(updaterViewModel: updaterViewModel)
                 .appEnvironment(environment)
         }
+
     }
 }

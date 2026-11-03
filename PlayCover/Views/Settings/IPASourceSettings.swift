@@ -34,76 +34,6 @@ extension SourceData: Codable {
     }
 }
 
-struct IPASourceSettings: View {
-    @State var selected = Set<UUID>()
-    @State var selectedNotEmpty = false
-    @State var addSourceSheet = false
-    @State var triggerUpdate = false
-    @Environment(StoreVM.self) var storeVM
-    @Environment(URLObservable.self) private var urlObservable
-
-    var body: some View {
-        Form {
-            HStack {
-                List(storeVM.sourcesList, id: \.id, selection: $selected) { source in
-                    SourceView(source: source,
-                               isEnabled: source.isEnabled)
-                }
-                .listStyle(.bordered(alternatesRowBackgrounds: true))
-                Spacer()
-                    .frame(width: 20)
-                VStack {
-                    Button {
-                        addSourceSheet.toggle()
-                    } label: {
-                        Text("preferences.button.addSource")
-                            .frame(width: 130)
-                    }
-                    Button {
-                        storeVM.deleteSource(&selected)
-                    } label: {
-                        Text("preferences.button.deleteSource")
-                            .frame(width: 130)
-                    }
-                    .disabled(!selectedNotEmpty)
-                    Spacer()
-                        .frame(height: 20)
-                    Button {
-                        storeVM.moveSourceUp(&selected)
-                    } label: {
-                        Text("preferences.button.moveSourceUp")
-                            .frame(width: 130)
-                    }
-                    .disabled(!selectedNotEmpty)
-                    Button {
-                        storeVM.moveSourceDown(&selected)
-                    } label: {
-                        Text("preferences.button.moveSourceDown")
-                            .frame(width: 130)
-                    }
-                    .disabled(!selectedNotEmpty)
-                    Spacer()
-                        .frame(height: 20)
-                    Button {
-                        storeVM.resolveSources()
-                    } label: {
-                        Text("playapp.refreshSources")
-                            .frame(width: 130)
-                    }
-                }
-            }
-        }
-        .onChange(of: selected) { _, data in
-            selectedNotEmpty = data.count > 0
-        }
-        .padding(20)
-        .frame(width: 600, height: 300, alignment: .center)
-        .sheet(isPresented: $addSourceSheet) {
-            AddSourceView(addSourceSheet: $addSourceSheet)
-        }
-    }
-}
-
 struct SourceView: View {
     @Environment(StoreVM.self) private var storeVM
     var source: SourceData
@@ -111,51 +41,58 @@ struct SourceView: View {
     @State var showingPopover = false
 
     var body: some View {
-        HStack {
-            Toggle(source.source, isOn: $isEnabled)
-            .foregroundStyle(isEnabled ? .primary : .secondary)
-            .help("state.enabled")
-            Spacer()
-            switch source.status {
-            case .badjson:
-                StatusBadgeView(imageName: "xmark.circle.fill",
-                                imageColor: .red,
-                                popoverText: "preferences.popover.badjson",
-                                showingPopover: $showingPopover)
-            case .badurl:
-                StatusBadgeView(imageName: "xmark.circle.fill",
-                                imageColor: .red,
-                                popoverText: "preferences.popover.badurl",
-                                showingPopover: $showingPopover)
-            case .checking:
-                StatusBadgeView(imageName: "exclamationmark.circle.fill",
-                                imageColor: .yellow,
-                                popoverText: "preferences.popover.checking",
-                                showingPopover: $showingPopover)
-            case .duplicate:
-                StatusBadgeView(imageName: "exclamationmark.circle.fill",
-                                imageColor: .yellow,
-                                popoverText: "preferences.popover.duplicate",
-                                showingPopover: $showingPopover)
-            case .empty:
-                EmptyView()
-            case .valid:
-                if isEnabled {
-                    StatusBadgeView(imageName: "checkmark.circle.fill",
-                                    imageColor: .green,
-                                    popoverText: "preferences.popover.valid",
-                                    showingPopover: $showingPopover)
-                } else {
-                    StatusBadgeView(imageName: "checkmark.circle.badge.xmark.fill",
-                                    imageColor: .gray,
-                                    popoverText: "state.disabled",
-                                    showingPopover: $showingPopover)
-                }
+        Toggle(isOn: $isEnabled) {
+            HStack(spacing: 6) {
+                Text(verbatim: source.source)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                sourceStatus
             }
         }
+        .foregroundStyle(isEnabled ? .primary : .secondary)
+        .help("state.enabled")
         .onChange(of: isEnabled) { _, value in
             storeVM.enableSourceToggle(source: source, value: value)
             storeVM.updateSourcesApps()
+        }
+    }
+
+    @ViewBuilder private var sourceStatus: some View {
+        switch source.status {
+        case .badjson:
+            StatusBadgeView(imageName: "xmark.circle.fill",
+                            imageColor: .red,
+                            popoverText: "preferences.popover.badjson",
+                            showingPopover: $showingPopover)
+        case .badurl:
+            StatusBadgeView(imageName: "xmark.circle.fill",
+                            imageColor: .red,
+                            popoverText: "preferences.popover.badurl",
+                            showingPopover: $showingPopover)
+        case .checking:
+            StatusBadgeView(imageName: "exclamationmark.circle.fill",
+                            imageColor: .yellow,
+                            popoverText: "preferences.popover.checking",
+                            showingPopover: $showingPopover)
+        case .duplicate:
+            StatusBadgeView(imageName: "exclamationmark.circle.fill",
+                            imageColor: .yellow,
+                            popoverText: "preferences.popover.duplicate",
+                            showingPopover: $showingPopover)
+        case .empty:
+            EmptyView()
+        case .valid:
+            if isEnabled {
+                StatusBadgeView(imageName: "checkmark.circle.fill",
+                                imageColor: .green,
+                                popoverText: "preferences.popover.valid",
+                                showingPopover: $showingPopover)
+            } else {
+                StatusBadgeView(imageName: "checkmark.circle.badge.xmark.fill",
+                                imageColor: .gray,
+                                popoverText: "state.disabled",
+                                showingPopover: $showingPopover)
+            }
         }
     }
 }
@@ -334,7 +271,8 @@ struct AddSourceView: View {
 
 struct IPASourceSettings_Previews: PreviewProvider {
     static var previews: some View {
-        IPASourceSettings()
+        PlayCoverCommonSettings(updaterViewModel: UpdaterViewModel())
             .appEnvironment()
+            .frame(width: 720, height: 520)
     }
 }

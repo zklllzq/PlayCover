@@ -57,7 +57,11 @@ class PlayApp: BaseApp, @unchecked Sendable {
         .appendingPathComponent("Applications")
         .appendingPathComponent("PlayCover")
 
-    lazy var aliasURL = PlayApp.aliasDirectory.appendingPathComponent(name).appendingPathExtension("app")
+    lazy var aliasURL = PlayApp.aliasURL(displayName: name)
+
+    static func aliasURL(displayName: String) -> URL {
+        aliasDirectory.appendingPathComponent(displayName).appendingPathExtension("app")
+    }
     lazy var playChainURL = KeyCover.playChainPath.appendingPathComponent(info.bundleIdentifier)
 
     lazy var settings = AppSettings(info)
@@ -76,9 +80,18 @@ class PlayApp: BaseApp, @unchecked Sendable {
 
 // MARK: - Tools
 extension PlayApp {
+    /// PlayTools is an arm64 injection. A 32-bit executable does not carry it.
+    var usesPlayTools: Bool {
+        (try? Macho.installRoute(at: executable)) != .legacy32
+    }
+
     func hasPlayTools() -> Bool {
+        let executable = url.appendingEscapedPathComponent(info.executableName)
+        if !usesPlayTools {
+            return false
+        }
         do {
-            return try PlayTools.installedInExec(atURL: url.appendingEscapedPathComponent(info.executableName))
+            return try PlayTools.installedInExec(atURL: executable)
         } catch {
             Log.shared.error(error)
             return true

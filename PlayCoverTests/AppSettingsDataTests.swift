@@ -24,6 +24,57 @@ struct AppSettingsDataTests {
         #expect(settings.overrideFullScreen == false)
         #expect(settings.stashedRequiresFullScreen == nil)
         #expect(settings.stashedIpadOrientations == nil)
+        #expect(settings.discordActivity.enable == false)
+    }
+
+    @Test func storedDiscordEnableStaysOn() throws {
+        let settings = try decode([
+            "discordActivity": [
+                "enable": true,
+                "applicationID": "1",
+                "details": "d",
+                "state": "s",
+                "image": "i"
+            ]
+        ])
+
+        #expect(settings.discordActivity.enable)
+        #expect(settings.discordActivity.applicationID == "1")
+    }
+
+    @Test func discordLinkFollowsTheSwitchPassedIn() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("discord-ipc-test-\(UUID().uuidString)")
+        let container = root.appendingPathComponent("container")
+        let userTmp = root.appendingPathComponent("user")
+        try FileManager.default.createDirectory(at: userTmp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data().write(to: userTmp.appendingPathComponent("discord-ipc-0"))
+
+        try DiscordIPC.refresh(enabled: true, containerTmp: container, userTemporaryDirectory: userTmp)
+        let link = container.appendingPathComponent("discord-ipc-0")
+        #expect(FileManager.default.fileExists(atPath: link.path))
+
+        try DiscordIPC.refresh(enabled: false, containerTmp: container, userTemporaryDirectory: userTmp)
+        #expect(FileManager.default.fileExists(atPath: link.path) == false)
+    }
+
+    @Test func settingsLayersMatchTheAgreedGroups() {
+        #expect(SettingsPlacement.layers.map(\.rawValue) == ["common", "compatibility", "account"])
+        #expect(SettingsPlacement.controls(scope: .perApp, layer: .common) == ["keymap", "graphics", "info"])
+        #expect(SettingsPlacement.controls(scope: .global, layer: .common) == ["updates", "installDefaults"])
+        #expect(SettingsPlacement.controls(scope: .global, layer: .compatibility)
+                == ["playToolsPrompt", "playToolsDefault"])
+        #expect(SettingsPlacement.controls(scope: .perApp, layer: .compatibility)
+                == ["bypass", "debug", "plugins", "metal", "frameworks"])
+        #expect(SettingsPlacement.controls(scope: .perApp, layer: .account) == ["playChain", "discord"])
+        #expect(SettingsPlacement.controls(scope: .global, layer: .account) == ["keyCover", "uninstallCleanup"])
+    }
+
+    @Test func aliasPathUsesTheDisplayName() {
+        let url = PlayApp.aliasURL(displayName: "Example Game")
+        #expect(url.lastPathComponent == "Example Game.app")
+        #expect(url.deletingLastPathComponent().lastPathComponent == "PlayCover")
     }
 
     @Test func legacySettingsKeepStoredValuesAndGainNewDefaults() throws {

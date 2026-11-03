@@ -5,6 +5,7 @@
 
 import AppKit
 import Foundation
+import Observation
 import UniformTypeIdentifiers
 
 struct AppSettingsData: Codable {
@@ -113,6 +114,7 @@ struct AppSettingsData: Codable {
     }
 }
 
+@Observable
 class AppSettings {
     static var appSettingsDir: URL {
         let settingsFolder =
@@ -129,14 +131,16 @@ class AppSettings {
         return settingsFolder
     }
 
-    let info: AppInfo
-    let settingsUrl: URL
+    @ObservationIgnored let info: AppInfo
+    @ObservationIgnored let settingsUrl: URL
     var openWithLLDB: Bool = false
     var openLLDBWithTerminal: Bool = true
-    private var suppressPersistence = false
+    @ObservationIgnored private var suppressPersistence = false
+    @ObservationIgnored private var encodeTask: Task<Void, Never>?
     var settings: AppSettingsData {
         didSet {
-            if !suppressPersistence { encode() }
+            guard !suppressPersistence else { return }
+            scheduleEncode()
         }
     }
 
@@ -207,6 +211,23 @@ class AppSettings {
         }
     }
 
+    /// Writes the latest values immediately. Closing the window must not drop a drag that is still waiting.
+    public func flushPendingSave() {
+        encodeTask?.cancel()
+        encodeTask = nil
+        guard !suppressPersistence else { return }
+        encode()
+    }
+
+    private func scheduleEncode() {
+        encodeTask?.cancel()
+        encodeTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(60))
+            guard !Task.isCancelled else { return }
+            self.encode()
+        }
+    }
+
     @discardableResult
     public func encode() -> Bool {
         let encoder = PropertyListEncoder()
@@ -239,6 +260,39 @@ class AppSettings {
                     error.localizedDescription,
                 isError: true
             )
+        }
+    }
+}
+
+enum SettingsLayer: String, CaseIterable, Sendable {
+    case common
+    case compatibility
+    case account
+}
+
+enum SettingsScope: String, Sendable {
+    case perApp
+    case global
+}
+
+/// Which controls sit in each settings layer. Views and tests share this list.
+enum SettingsPlacement {
+    static let layers = SettingsLayer.allCases
+
+    static func controls(scope: SettingsScope, layer: SettingsLayer) -> [String] {
+        switch (scope, layer) {
+        case (.perApp, .common):
+            return ["keymap", "graphics", "info"]
+        case (.global, .common):
+            return ["updates", "installDefaults"]
+        case (.perApp, .compatibility):
+            return ["bypass", "debug", "plugins", "metal", "frameworks"]
+        case (.global, .compatibility):
+            return ["playToolsPrompt", "playToolsDefault"]
+        case (.perApp, .account):
+            return ["playChain", "discord"]
+        case (.global, .account):
+            return ["keyCover", "uninstallCleanup"]
         }
     }
 }

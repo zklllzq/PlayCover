@@ -39,84 +39,120 @@ final class KeyCoverPreferences {
     }
 }
 
-struct KeyCoverSettings: View {
-    @State private var keyCoverInitialSetupShown = false
-    @State private var keyCoverUpdatePasswordShown = false
-    @State private var keyCoverRemovalViewShown = false
-
+struct KeyCoverStatusRow: View {
     @Environment(KeyCoverPreferences.self) private var keyCoverPreferences
+    @Environment(KeyCoverService.self) private var keyCover
+
+    var body: some View {
+        LabeledContent("keycover.status.title") {
+            Text(statusText)
+                .foregroundStyle(keyCover.isEnabled ? .green : .secondary)
+        }
+        .onAppear { keyCover.refresh() }
+    }
+
+    private var statusText: LocalizedStringKey {
+        guard keyCover.isEnabled else { return "state.disabled" }
+        return keyCoverPreferences.keyCoverEnabled == .selfGeneratedPassword
+            ? "keycover.status.managedPassword"
+            : "keycover.status.userPassword"
+    }
+}
+
+struct KeyCoverEnableButton: View {
     @Environment(KeyCoverService.self) private var keyCover
     @Environment(ModifierKeyObserver.self) private var modifierKeyObserver
 
+    @State private var keyCoverInitialSetupShown = false
+    @State private var keyCoverRemovalViewShown = false
+
     var body: some View {
-        @Bindable var keyCoverPreferences = keyCoverPreferences
-        VStack {
-            HStack {
-                HStack {
-                    Text("keycover.status.title")
-                    Text(keyCover.isEnabled ?
-                             keyCoverPreferences.keyCoverEnabled == .selfGeneratedPassword ?
-                             "keycover.status.managedPassword" : "keycover.status.userPassword"
-                         : "state.disabled")
-                        .foregroundColor(keyCover.isEnabled ? .green : .none)
-                    Spacer()
+        SettingsActionButton(title: keyCover.isEnabled ? "button.Reset" : "button.Enable",
+                             destructive: keyCover.isEnabled) {
+            if keyCover.isEnabled {
+                if modifierKeyObserver.isOptionKeyPressed {
+                    keyCover.forceResetPassword()
+                } else {
+                    keyCoverRemovalViewShown = true
                 }
-                Spacer()
-                Button(keyCover.isEnabled ? "button.Reset" : "button.Enable") {
-                    if keyCover.isEnabled {
-                        if modifierKeyObserver.isOptionKeyPressed {
-                            keyCover.forceResetPassword()
-                        } else {
-                            keyCoverRemovalViewShown = true
-                        }
-                    } else {
-                        keyCoverInitialSetupShown = true
-                    }
-                }
-                .foregroundColor((keyCover.isEnabled && modifierKeyObserver.isOptionKeyPressed) ? .red : .none)
+            } else {
+                keyCoverInitialSetupShown = true
             }
-            .padding()
-            Spacer()
-            HStack {
-                VStack(alignment: .leading) {
-                    Text("keycover.status.chainCount")
-                    Text(String(format: NSLocalizedString("keycover.status.unlockedCount %@ %@", comment: ""),
-                                "\(keyCover.unlockedCount)",
-                                "\(keyCover.keychains.count)"))
-                }
-                Spacer()
-                Button("keycover.button.lockAll") {
-                    Task { await keyCover.lockAllChains() }
-                }
-                .disabled(!keyCover.isEnabled)
-            }
-            .padding()
-            HStack {
-                Spacer()
-                Button("keycover.button.changePassword") {
-                    keyCoverUpdatePasswordShown = true
-                }
-                .disabled(!keyCover.isEnabled)
-                Spacer()
-            }
-            .padding()
-            VStack(alignment: .leading) {
-                Toggle("keycover.toggle.startupPrompt", isOn: $keyCoverPreferences.promptForKeyCoverPasswordAtLaunch)
-                    .help("keycover.toggle.startupPrompt.help")
-                Spacer()
-            }
-            .padding()
         }
-        .frame(width: 600, height: 300)
-        .onAppear { keyCover.refresh() }
         .sheet(isPresented: $keyCoverInitialSetupShown) {
             KeyCoverInitialSetupView(isPresented: $keyCoverInitialSetupShown)
-        }
-        .sheet(isPresented: $keyCoverUpdatePasswordShown) {
-            KeyCoverUpdatePasswordView(isPresented: $keyCoverUpdatePasswordShown)
         }
         .sheet(isPresented: $keyCoverRemovalViewShown) {
             KeyCoverRemovalView(isPresented: $keyCoverRemovalViewShown)
         }
+    }
+}
+
+struct KeyCoverChainRow: View {
+    @Environment(KeyCoverService.self) private var keyCover
+
+    var body: some View {
+        LabeledContent("keycover.status.chainCount") {
+            Text(String(format: NSLocalizedString("keycover.status.unlockedCount %@ %@", comment: ""),
+                        "\(keyCover.unlockedCount)",
+                        "\(keyCover.keychains.count)"))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+struct KeyCoverChainActions: View {
+    @Environment(KeyCoverService.self) private var keyCover
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                KeyCoverLockButton()
+                KeyCoverPasswordButton()
+            }
+            if !keyCover.isEnabled {
+                Text("settings.subtitle.needsKeyCover")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+struct KeyCoverLockButton: View {
+    @Environment(KeyCoverService.self) private var keyCover
+
+    var body: some View {
+        Button("keycover.button.lockAll") {
+            Task { await keyCover.lockAllChains() }
+        }
+        .disabled(!keyCover.isEnabled)
+    }
+}
+
+struct KeyCoverPasswordButton: View {
+    @Environment(KeyCoverService.self) private var keyCover
+    @State private var keyCoverUpdatePasswordShown = false
+
+    var body: some View {
+        Button("keycover.button.changePassword") {
+            keyCoverUpdatePasswordShown = true
+        }
+        .disabled(!keyCover.isEnabled)
+        .sheet(isPresented: $keyCoverUpdatePasswordShown) {
+            KeyCoverUpdatePasswordView(isPresented: $keyCoverUpdatePasswordShown)
+        }
+    }
+}
+
+struct KeyCoverStartupToggle: View {
+    @Environment(KeyCoverPreferences.self) private var keyCoverPreferences
+
+    var body: some View {
+        @Bindable var keyCoverPreferences = keyCoverPreferences
+        Toggle("keycover.toggle.startupPrompt", isOn: $keyCoverPreferences.promptForKeyCoverPasswordAtLaunch)
+            .help("keycover.toggle.startupPrompt.help")
     }
 }
