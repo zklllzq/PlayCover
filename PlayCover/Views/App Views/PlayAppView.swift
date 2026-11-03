@@ -7,6 +7,8 @@ import SwiftUI
 
 struct PlayAppView: View {
 
+    @Environment(AppsVM.self) private var apps
+
     @Binding var selectedBackgroundColor: Color
     @Binding var selectedTextColor: Color
     @Binding var selected: PlayApp?
@@ -35,7 +37,7 @@ struct PlayAppView: View {
             })
             .contextMenu {
                 Button("playapp.settings", systemImage: "gear", action: {
-                    viewModel.showSettings.toggle()
+                    AppSettingsPanel.show(app: viewModel.app)
                 })
                 Button("playapp.openCache", systemImage: "folder", action: {
                     viewModel.app.openAppCache()
@@ -46,7 +48,7 @@ struct PlayAppView: View {
                 if viewModel.app.usesPlayTools {
                     Divider()
                     Button("playapp.keymap", systemImage: "keyboard", action: {
-                        viewModel.showKeymapSheet.toggle()
+                        apps.keymapBundleID = viewModel.app.info.bundleIdentifier
                     })
                 }
                 Divider()
@@ -83,13 +85,6 @@ struct PlayAppView: View {
                     viewModel.showClearPlayChainAlert.toggle()
                 }
                 Button("button.Cancel", role: .cancel) { }
-            }
-            .sheet(isPresented: $viewModel.showSettings) {
-                AppSettingsView(viewModel: AppSettingsVM(app: viewModel.app),
-                                showKeymapSheet: $viewModel.showKeymapSheet)
-            }
-            .sheet(isPresented: $viewModel.showKeymapSheet) {
-                KeymapView(showKeymapSheet: $viewModel.showKeymapSheet, viewModel: KeymapViewVM(app: viewModel.app))
             }
     }
 
@@ -151,8 +146,9 @@ struct PlayAppConditionalView: View {
                     .padding(.vertical, 5)
 
                     Text(app.name)
-                        .foregroundColor(selected?.url == app.url ?
-                                         selectedTextColor : Color.primary)
+                        .foregroundStyle(playCoverSelectionForeground(
+                            isSelected: selected?.url == app.url,
+                            legacy: selectedTextColor))
                     if showsMissingPlayToolsMark {
                         Image(systemName: "exclamationmark.triangle")
                             .padding(.leading, 15)
@@ -169,12 +165,11 @@ struct PlayAppConditionalView: View {
                         .foregroundColor(.secondary)
                 }
                 .contentShape(Rectangle())
-                .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(selected?.url == app.url ?
-                            selectedBackgroundColor : Color.clear)
-                        .brightness(-0.2)
-                    )
+                .background {
+                    PlayCoverSelectionMark(isSelected: selected?.url == app.url,
+                                           fallback: selectedBackgroundColor,
+                                           cornerRadius: 4)
+                }
             } else {
                 LazyVStack {
                     Group {
@@ -204,14 +199,14 @@ struct PlayAppConditionalView: View {
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 2)
-                            .foregroundColor(selected?.url == app.url ?
-                                             selectedTextColor : Color.primary)
-                            .background(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(selected?.url == app.url ?
-                                          selectedBackgroundColor : Color.clear)
-                                    .brightness(-0.2)
-                            )
+                            .foregroundStyle(playCoverSelectionForeground(
+                                isSelected: selected?.url == app.url,
+                                legacy: selectedTextColor))
+                            .background {
+                                PlayCoverSelectionMark(isSelected: selected?.url == app.url,
+                                                       fallback: selectedBackgroundColor,
+                                                       cornerRadius: 4)
+                            }
                             .help(showsMissingPlayToolsMark ? "settings.noPlayTools" : "")
                             .frame(height: 20)
                         if showStartingProgress {

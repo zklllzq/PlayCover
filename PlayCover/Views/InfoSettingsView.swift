@@ -7,64 +7,60 @@
 
 import SwiftUI
 
-struct InfoView: View {
-    @State var info: AppInfo
-    @State var hasPlayTools: Bool
+extension AppSettingsCommonPage {
+    var infoDisplayName: some View {
+        infoRow("settings.info.displayName", value: info.displayName)
+    }
 
-    var body: some View {
-        List {
-            HStack {
-                Text("settings.info.displayName")
-                Spacer()
-                Text("\(info.displayName)")
-            }
-            HStack {
-                Text("settings.info.bundleName")
-                Spacer()
-                Text("\(info.bundleName)")
-            }
-            HStack {
-                Text("settings.info.bundleIdentifier")
-                Spacer()
-                Text("\(info.bundleIdentifier)")
-            }
-            HStack {
-                Text("settings.info.bundleVersion")
-                Spacer()
-                Text("\(info.bundleVersion)")
-            }
-            HStack {
-                Text("settings.applicationCategoryType") + Text(":")
-                Spacer()
-                Text("\(info.applicationCategoryType.rawValue)")
-            }
-            HStack {
-                Text("settings.info.executableName")
-                Spacer()
-                Text("\(info.executableName)")
-            }
-            HStack {
-                Text("settings.info.minimumOSVersion")
-                Spacer()
-                Text("\(info.minimumOSVersion)")
-            }
-            HStack {
-                Text("settings.info.playTools")
-                Spacer()
-                Text(hasPlayTools ? "button.Yes" : "button.No")
-            }
-            HStack {
-                Text("settings.info.url")
-                Spacer()
-                Text("\(info.url.relativePath)")
-            }
-            HStack {
-                Text("settings.info.alias")
-                Spacer()
-                Text("\(PlayApp.aliasDirectory.appendingPathComponent(info.bundleIdentifier))")
-            }
+    var infoBundleName: some View {
+        infoRow("settings.info.bundleName", value: info.bundleName)
+    }
+
+    var infoBundleIdentifier: some View {
+        infoRow("settings.info.bundleIdentifier", value: info.bundleIdentifier)
+    }
+
+    var infoBundleVersion: some View {
+        infoRow("settings.info.bundleVersion", value: info.bundleVersion)
+    }
+
+    var infoCategory: some View {
+        infoRow("settings.applicationCategoryType", value: info.applicationCategoryType.rawValue)
+    }
+
+    var infoExecutable: some View {
+        infoRow("settings.info.executableName", value: info.executableName)
+    }
+
+    var infoMinimumOS: some View {
+        infoRow("settings.info.minimumOSVersion", value: info.minimumOSVersion)
+    }
+
+    var infoPlayTools: some View {
+        LabeledContent("settings.info.playTools") {
+            Text(hasPlayTools ? "button.Yes" : "button.No")
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
         }
-        .listStyle(.bordered(alternatesRowBackgrounds: true))
-        .padding()
+    }
+
+    var infoURL: some View {
+        infoRow("settings.info.url", value: info.url.relativePath)
+    }
+
+    var infoAlias: some View {
+        infoRow("settings.info.alias",
+                value: PlayApp.aliasURL(displayName: info.displayName.isEmpty
+                                        ? info.bundleName : info.displayName).path)
+    }
+
+    private func infoRow(_ title: LocalizedStringKey, value: String) -> some View {
+        LabeledContent(title) {
+            Text(value)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(2)
+                .truncationMode(.middle)
+        }
     }
 }

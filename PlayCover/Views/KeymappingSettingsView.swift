@@ -7,43 +7,42 @@
 
 import SwiftUI
 
-struct KeymappingView: View {
-    @Binding var settings: AppSettings
-    @AppStorage("settings.settings.keymapping") private var keymapping = false
-    @AppStorage("settings.settings.noKMOnInput") private var noKMOnInput = false
-    @AppStorage("settings.settings.enableScrollWheel") private var enableScrollWheel = false
-    var body: some View {
-        ScrollView {
-            VStack {
-                HStack {
-                    Toggle("settings.toggle.km", isOn: $settings.settings.keymapping)
-                        .help("settings.toggle.km.help")
-                    Spacer()
-                    Toggle("settings.toggle.autoKM", isOn: $settings.settings.noKMOnInput)
-                        .help("settings.toggle.autoKM.help")
+extension AppSettingsCommonPage {
+    var keymapEnabled: some View {
+        Toggle("settings.toggle.km", isOn: $settings.settings.keymapping)
+            .help("settings.toggle.km.help")
+    }
+
+    var keymapAuto: some View {
+        Toggle("settings.toggle.autoKM", isOn: $settings.settings.noKMOnInput)
+            .help("settings.toggle.autoKM.help")
+    }
+
+    var keymapScroll: some View {
+        Toggle("settings.toggle.enableScrollWheel", isOn: $settings.settings.enableScrollWheel)
+            .help("settings.toggle.enableScrollWheel.help")
+    }
+
+    var keymapBuiltinMouse: some View {
+        Toggle("settings.toggle.disableBuiltinMouse", isOn: $settings.settings.disableBuiltinMouse)
+            .help("settings.toggle.disableBuiltinMouse.help")
+    }
+
+    var keymapSensitivity: some View {
+        LabeledContent {
+            Slider(value: $settings.settings.sensitivity, in: 0...100)
+                .disabled(!settings.settings.keymapping)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(String(format: NSLocalizedString("settings.slider.mouseSensitivity", comment: ""),
+                            Double(settings.settings.sensitivity)))
+                if !settings.settings.keymapping {
+                    Text("settings.subtitle.needsKeymapping")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                HStack {
-                    Toggle("settings.toggle.enableScrollWheel", isOn: $settings.settings.enableScrollWheel)
-                        .help("settings.toggle.enableScrollWheel.help")
-                    Spacer()
-                }
-                HStack {
-                    Toggle("settings.toggle.disableBuiltinMouse", isOn: $settings.settings.disableBuiltinMouse)
-                        .help("settings.toggle.disableBuiltinMouse.help")
-                    Spacer()
-                }
-                HStack {
-                    Text(String(
-                        format: NSLocalizedString("settings.slider.mouseSensitivity", comment: ""),
-                        settings.settings.sensitivity))
-                    Spacer()
-                    Slider(value: $settings.settings.sensitivity, in: 0...100, label: { EmptyView() })
-                        .frame(width: 250)
-                        .disabled(!settings.settings.keymapping)
-                }
-                Spacer()
             }
-            .padding()
         }
     }
 }

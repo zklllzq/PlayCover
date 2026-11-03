@@ -37,6 +37,9 @@ DerivedData/
 *.dSYM
 !/ThirdParty/**/*.dSYM
 
+## Generated graph cache
+graphify-out/
+
 ## Playgrounds
 timeline.xctimeline
 playground.xcworkspace

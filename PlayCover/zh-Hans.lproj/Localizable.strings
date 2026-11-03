@@ -137,7 +137,7 @@
 "settings.picker.iosDevice" = "选择 iOS 机型:";
 
 /* %.f */
-"settings.slider.mouseSensitivity" = "鼠标灵敏度: %.f";
+"settings.slider.mouseSensitivity" = "鼠标灵敏度: %.0f";
 
 /* (No Comment) */
 "settings.text.applicationID" = "应用 ID";
@@ -427,6 +427,7 @@
 "settings.picker.adaptiveRes.6" = "可调整大小";
 "settings.picker.aspectRatio.custom" = "自定义";
 "settings.picker.aspectRatio.free" = "自由";
+"settings.picker.windowFixMethod" = "修复方式";
 "settings.picker.windowFixMethod.help" = "窗口化显示修复的方式。如果“正常”下画面仍被拉伸或错位，可以试试“备用”。";
 "settings.renameKm" = "重命名键位映射";
 "settings.settings.displayRotation" = "设备方向";
@@ -473,7 +474,33 @@
 "public.app-category.video" = "视频";
 "public.app-category.weather" = "天气";
 "public.app-category.none" = "无";
-
+"settings.layer.common" = "常用";
+"settings.layer.compatibility" = "兼容";
+"settings.layer.account" = "账号";
+"settings.layer.compatibility.perApp" = "绕过、调试、插件和 Metal 性能面板在每个应用的「兼容」里。";
 "preferences.source.missing" = "来源列表里没有这个地址。";
 "error.sideloadlyMissing" = "没有安装 Sideloadly。导出的文件已在访达中显示。";
 "error.legacy32Unavailable" = "这是 32 位安装包。PlayCover 不再运行这类老安装包。";
+
+
+"preferences.playTools.askEachTime" = "每次安装都会询问要不要加入 PlayTools，下面的默认不生效。";
+"preferences.playTools.useDefault" = "不询问时，安装会按上面的默认来决定是否加入 PlayTools。";
+
+"preferences.playTools.install" = "安装 PlayTools";
+"preferences.playTools.ask" = "每次询问";
+"preferences.playTools.always" = "总是安装";
+"preferences.playTools.never" = "不安装";
+
+"settings.group.keyCover" = "KeyCover";
+"settings.group.playChain" = "PlayChain";
+"settings.group.playTools" = "PlayTools";
+"settings.group.discord" = "Discord";
+"settings.picker.windowFixMethod.unavailable" = "把「分辨率」设为「默认分辨率」后，才能改修复方式。";
+"settings.slider.resolutionScaler" = "分辨率缩放: %.1f";
+"settings.subtitle.resizableBlocksFullScreen" = "把「分辨率」改成不是「可调整大小」后，才能改这项。";
+"settings.subtitle.needsKeymapping" = "先打开「启用键盘映射布局」，才能调灵敏度。";
+"settings.subtitle.needsLLDB" = "先打开「用 LLDB 高性能调试器打开」，才能改这项。";
+"settings.subtitle.needsPlayTools" = "先安装 PlayTools，才能改这项。";
+"settings.subtitle.needsPlayChain" = "先打开「启用 PlayChain」，才能改这项。";
+"settings.subtitle.needsDiscord" = "先打开「启用 Discord 动态」，才能改这项。";
+"settings.subtitle.needsKeyCover" = "先启用 KeyCover，才能使用这些操作。";

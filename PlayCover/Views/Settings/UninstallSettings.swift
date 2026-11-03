@@ -52,52 +52,47 @@ final class UninstallPreferences {
     }
 }
 
-struct UninstallSettings: View {
+struct ShowUninstallPopupToggle: View {
     @Environment(UninstallPreferences.self) private var uninstallPreferences
-
-    @State private var showPruneFileAlert = false
 
     var body: some View {
         @Bindable var uninstallPreferences = uninstallPreferences
-        Form {
-            Text("preferences.whenUninstalling")
-            GroupBox {
-                HStack {
-                    VStack(alignment: .leading) {
-                        Toggle("preferences.toggle.showUninstall",
-                               isOn: $uninstallPreferences.showUninstallPopup)
-                        Toggle("preferences.toggle.clearAppData",
-                               isOn: $uninstallPreferences.clearAppData)
-                        Toggle("preferences.toggle.removeKeymap",
-                               isOn: $uninstallPreferences.removeAppKeymap)
-                        Toggle("preferences.toggle.removeSetting",
-                               isOn: $uninstallPreferences.removeAppSettings)
-                        Toggle("preferences.toggle.removeEntitlements",
-                               isOn: $uninstallPreferences.removeAppEntitlements)
-                        Toggle("preferences.toggle.removePlayChain",
-                               isOn: $uninstallPreferences.removePlayChain)
-                    }
-                    Spacer()
-                }
+        Toggle("preferences.toggle.showUninstall", isOn: $uninstallPreferences.showUninstallPopup)
+    }
+}
+
+struct UninstallCleanupToggle: View {
+    var title: String
+    var keyPath: ReferenceWritableKeyPath<UninstallPreferences, Bool>
+
+    @Environment(UninstallPreferences.self) private var uninstallPreferences
+
+    var body: some View {
+        @Bindable var uninstallPreferences = uninstallPreferences
+        Toggle(LocalizedStringKey(title), isOn: Binding(
+            get: { uninstallPreferences[keyPath: keyPath] },
+            set: { uninstallPreferences[keyPath: keyPath] = $0 }
+        ))
+    }
+}
+
+struct PruneFilesButton: View {
+    @State private var showPruneFileAlert = false
+
+    var body: some View {
+        SettingsActionButton(title: "preferences.button.pruneFiles", destructive: true) {
+            showPruneFileAlert.toggle()
+        }
+        .alert("preferences.prune.alert", isPresented: $showPruneFileAlert, actions: {
+            Button("preferences.button.pruneFiles", role: .destructive) {
+                Uninstaller.pruneFiles()
             }
-            Spacer()
-                .frame(height: 20)
-            Button("preferences.button.pruneFiles") {
+            Button("button.Cancel", role: .cancel) {
                 showPruneFileAlert.toggle()
             }
-            .alert("preferences.prune.alert", isPresented: $showPruneFileAlert, actions: {
-                Button("preferences.button.pruneFiles", role: .destructive) {
-                    Uninstaller.pruneFiles()
-                }
-                Button("button.Cancel", role: .cancel) {
-                    showPruneFileAlert.toggle()
-                }
-                .keyboardShortcut(.defaultAction)
-            }, message: {
-                Text("preferences.prune.message")
-            })
-        }
-        .padding(30)
-        .frame(width: 600, height: 240, alignment: .center)
+            .keyboardShortcut(.defaultAction)
+        }, message: {
+            Text("preferences.prune.message")
+        })
     }
 }

@@ -8,21 +8,24 @@
 import Sparkle
 import SwiftUI
 
-struct UpdateSettings: View {
+struct AutomaticUpdatesRow: View {
     @Bindable var updaterViewModel: UpdaterViewModel
     @AppStorage("SUEnableAutomaticChecks") var autoUpdate = false
 
     var body: some View {
-        Form {
-            Toggle("preferences.toggle.automaticUpdates", isOn: $autoUpdate)
-            Button("preferences.button.checkForUpdates") {
-                updaterViewModel.checkForUpdates()
+        Toggle("preferences.toggle.automaticUpdates", isOn: $autoUpdate)
+            .onChange(of: autoUpdate) { _, value in
+                updaterViewModel.automaticallyCheckForUpdates = value
             }
-        }
-        .padding(20)
-        .frame(width: 600, height: 100, alignment: .center)
-        .onChange(of: autoUpdate) { _, value in
-            updaterViewModel.automaticallyCheckForUpdates = value
+    }
+}
+
+struct CheckForUpdatesRow: View {
+    var updaterViewModel: UpdaterViewModel
+
+    var body: some View {
+        Button("preferences.button.checkForUpdates") {
+            updaterViewModel.checkForUpdates()
         }
     }
 }
