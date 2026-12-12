@@ -76,110 +76,84 @@ Localisations handled in [Weblate](https://hosted.weblate.org/projects/playcover
 
 <p align="right"><a href="#top">⬆️ Back to top️</a></p>
 
-<!-- GETTING STARTED -->
-## 开始使用 | Getting Started
-
-**简体中文**
-
-按下面的步骤即可开始运行《原神》和许多其他游戏。
-
-### 环境
-
-目前游匣只能在 Apple 芯片的 Mac 上运行，也就是 M 系列芯片（例如 M1）。Intel Mac 可以考虑 Boot Camp 或模拟器。
-
-### 下载
-
-稳定版可以在[这里](https://github.com/PlayCover/PlayCover/releases)下载，也可以按文档从源码构建。
-
-### 文档
-
-安装和使用说明见[文档](https://playcover.github.io/PlayBook)。
-
-### Homebrew
-
-我们提供 [Homebrew](https://brew.sh) 的 [游匣 cask](https://github.com/PlayCover/homebrew-playcover/blob/master/Casks/playcover-community.rb)。安装命令如下。
-
-**English**
-
-Follow the instructions below to get Genshin Impact, and many other games, up and running in no time.
-
-### Prerequisites
-
-At the moment, PlayCover can only run on Apple Silicon Macs. This means that only devices with M-series SoCs (eg. M1) are supported.
-
-If you have an Intel Mac, you can explore alternatives like Bootcamp or emulators.
-
-### Download
-
-You can download stable releases [here](https://github.com/PlayCover/PlayCover/releases), or build from source by following the instructions in the Documentation.
-
-### Documentation
-
-To learn how to setup and use PlayCover, visit the documentation [here](https://playcover.github.io/PlayBook).
-
-### Homebrew Cask
-
-We host a [Homebrew](https://brew.sh) tap with the [PlayCover cask](https://github.com/PlayCover/homebrew-playcover/blob/master/Casks/playcover-community.rb). To install from it run:
-
-```sh
-brew install --cask PlayCover/playcover/playcover-community
-```
-
-**简体中文 · 卸载**
-
-1. 运行 `brew uninstall --cask playcover-community` 移除游匣；
-2. 运行 `brew untap PlayCover/playcover` 去掉 tap。
-
-**English · Uninstall**
-
-1. Remove PlayCover using `brew uninstall --cask playcover-community`;
-2. Untap `PlayCover/playcover` with `brew untap PlayCover/playcover`.
-
-<p align="right"><a href="#top">⬆️ Back to top️</a></p>
-
-
-
 <!-- LICENSE -->
 ## 许可 | License
 
 **简体中文**
 
-以 GPLv3 许可发布。详见 `LICENSE`。
+游匣本体以 GNU GPL-3.0 发布，全文在仓库根目录的 `LICENSE`。
+
+游戏工具的源码在 `PlayTools/`，以 GNU AGPL-3.0 发布，全文在 `PlayTools/LICENSE`。编好的库在 `ThirdParty/PlayTools/`。GPL-3.0 第 13 条允许把 GPL 程序和 AGPL 程序放在一起发布。放在一起之后，AGPL-3.0 第 13 条的网络交互条款适用于这个组合。
+
+`PlayCover/GuestUIKit/` 是本仓库自己的源码，随游匣按 GPL-3.0 发布，没有单独的许可。
 
 **English**
 
-Distributed under the GPLv3 License. See `LICENSE` for more information.
+PlayCover itself is released under the GNU GPL-3.0. The full text is `LICENSE` at the repository root.
 
+PlayTools source is in `PlayTools/` and is released under the GNU AGPL-3.0. The full text is `PlayTools/LICENSE`. The built library is in `ThirdParty/PlayTools/`. GPL-3.0 section 13 allows conveying a GPL program together with an AGPL program. Once combined, the network-interaction terms in AGPL-3.0 section 13 apply to that combination.
 
-
-<!-- CONTACT -->
-## 联系 | Contact
-
-Lucas Lee - playcover@lucas.icu
-
-Depal - depal@playcover.io
-
-
-
+`PlayCover/GuestUIKit/` is source in this repository. It is part of PlayCover and is covered by the GPL-3.0. It does not have a separate license.
 
 <!-- ACKNOWLEDGMENTS -->
 ## 使用的库 | Libraries Used
 
 **简体中文**
 
-本项目使用了下面这些开源库。
+下面按当前工程实际链接的包，以及仓库里已经拷进来的源码来写。Swift 包的版本以 `PlayCover.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 为准。
+
+游匣应用目标直接链接：
+
+* [Injection](https://github.com/paradiseduo/inject) 1.2.1，GPL-3.0。用来往可执行文件写入加载命令。同一仓库里的命令行工具 `inject` 还依赖 [swift-argument-parser](https://github.com/apple/swift-argument-parser) 1.8.2（Apache-2.0）。应用链接的是库 `Injection`，不包含那个命令行工具。`Package.resolved` 仍会记下 argument-parser。
+* [DownloadManager](https://github.com/shapedbyiris/download-manager) 0.1.0，MIT。用来下载安装包。
+* [DataCache](https://github.com/huynguyencong/DataCache) 1.7.0，MIT。用来做本地缓存。
+* [CachedAsyncImage](https://github.com/bullinnyc/CachedAsyncImage) 2.6.0，MIT。用来显示缓存过的网络图片。
+* [Sparkle](https://github.com/sparkle-project/Sparkle) 2.10.1。主体是 MIT 许可；同一份 `LICENSE` 里的 bsdiff 片段是 BSD 许可。用来检查更新。
+* [Yams](https://github.com/jpsim/Yams) 5.4.0，MIT。用来读写 YAML。
+* [SwiftSoup](https://github.com/PlayCover/SwiftSoup) 提交 `6d808c05`，MIT。官方仓库的分支，没有版本号。用来解析网页。
+
+游戏工具编译时还会用到这些，它们不在游匣的 `Package.resolved` 里：
+
+* [SwordRPC](https://github.com/PlayCover/SwordRPC)，MIT。游戏工具工程跟踪它的 `main` 分支，本仓库没有锁死提交号。用来做 Discord 状态。
+* [swift-nio](https://github.com/apple/swift-nio) 的 `NIOCore` 和 `NIOPosix`，Apache-2.0。SwordRPC 用它们做套接字。版本在编译游戏工具时解析，这里没有锁文件。
+
+游戏工具源码里直接拷进来的片段：
+
+* [CircleMenu](https://github.com/ramotion/circle-menu)（Ramotion）。`PlayTools/PlayTools/Editor/Views/CircleMenu/` 三个 Swift 文件自带 MIT 许可全文。
+* PTFakeTouch（PugaTang，2016）。在 `PlayTools/PlayTools/Controls/PTFakeTouch/`。文件头只有版权声明，本仓库没有单独的许可文本。以前文档指向的 `Ret70/PTFakeTouch` 仓库已经不存在。
+* KIF 的触摸辅助（Square）。`UITouch-KIFAdditions.h` 和 `.m` 的文件头指向 Square 的 LICENSE。上游 [square/KIF](https://github.com/square/KIF) 是 Apache-2.0。本仓库只拷了这两个文件，没有把那份 LICENSE 放进来。
+* 私有 UIKit 声明（Watanabe Toshinori，2019）。`UITouch+Private.h`、`UIEvent+Private.h`、`UIApplication+Private.h` 只有版权声明，文件里没有授权条款。
+
+感谢 @iVoider 做出这个项目。
 
 **English**
 
-These open source libraries were used to create this project.
+The list below follows the packages the app target actually links, and the source already copied into this repository. Swift package versions come from `PlayCover.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
 
-* [inject](https://github.com/paradiseduo/inject)
-* [PTFakeTouch](https://github.com/Ret70/PTFakeTouch)
-* [DownloadManager](https://github.com/shapedbyiris/download-manager)
-* [DataCache](https://github.com/huynguyencong/DataCache)
-* [SwiftUI CachedAsyncImage](https://github.com/bullinnyc/CachedAsyncImage)
+Linked directly by the PlayCover app target:
 
-* 感谢 @iVoider 做出这个项目。Thanks to @iVoider for creating such a great project!
+* [Injection](https://github.com/paradiseduo/inject) 1.2.1, GPL-3.0. It writes load commands into executables. The `inject` command-line tool in the same repository also depends on [swift-argument-parser](https://github.com/apple/swift-argument-parser) 1.8.2 (Apache-2.0). The app links the `Injection` library and does not include that command-line tool. `Package.resolved` still records argument-parser.
+* [DownloadManager](https://github.com/shapedbyiris/download-manager) 0.1.0, MIT. It downloads packages.
+* [DataCache](https://github.com/huynguyencong/DataCache) 1.7.0, MIT. It stores a local cache.
+* [CachedAsyncImage](https://github.com/bullinnyc/CachedAsyncImage) 2.6.0, MIT. It shows cached remote images.
+* [Sparkle](https://github.com/sparkle-project/Sparkle) 2.10.1. The main license is MIT. The bsdiff portion in the same `LICENSE` is BSD. It checks for updates.
+* [Yams](https://github.com/jpsim/Yams) 5.4.0, MIT. It reads and writes YAML.
+* [SwiftSoup](https://github.com/PlayCover/SwiftSoup) commit `6d808c05`, MIT. This is a fork, and it has no version tag. It parses HTML.
+
+PlayTools also uses the following when it is built. They are not in PlayCover’s `Package.resolved`:
+
+* [SwordRPC](https://github.com/PlayCover/SwordRPC), MIT. The PlayTools project tracks its `main` branch. This repository does not pin a commit. It publishes Discord presence.
+* `NIOCore` and `NIOPosix` from [swift-nio](https://github.com/apple/swift-nio), Apache-2.0. SwordRPC uses them for sockets. The version is resolved when PlayTools is built. There is no lockfile here.
+
+Pieces copied into the PlayTools source tree:
+
+* [CircleMenu](https://github.com/ramotion/circle-menu) (Ramotion). The three Swift files under `PlayTools/PlayTools/Editor/Views/CircleMenu/` include the full MIT license.
+* PTFakeTouch (PugaTang, 2016), under `PlayTools/PlayTools/Controls/PTFakeTouch/`. The file headers are copyright notices only. This repository has no separate license text for them. The `Ret70/PTFakeTouch` repository previously linked from the docs no longer exists.
+* KIF touch helpers (Square). The headers of `UITouch-KIFAdditions.h` and `.m` point at Square’s LICENSE. Upstream [square/KIF](https://github.com/square/KIF) is Apache-2.0. This repository copied those two files and did not include that LICENSE.
+* Private UIKit declarations (Watanabe Toshinori, 2019). `UITouch+Private.h`, `UIEvent+Private.h`, and `UIApplication+Private.h` contain a copyright notice and no permission grant.
+
+Thanks to @iVoider for creating this project.
+
 
 <p align="right"><a href="#top">⬆️ Back to top️</a></p>
 
