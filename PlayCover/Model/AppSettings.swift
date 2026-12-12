@@ -47,6 +47,8 @@ struct AppSettingsData: Codable {
     var rootWorkDir = true
     var noKMOnInput = true
     var enableScrollWheel = true
+    /// Multiplier PlayTools applies to scroll-wheel movement. 4 matches the previous fixed speed.
+    var scrollWheelSpeed: Float = 4
     var hideTitleBar = false
     var floatingWindow = false
     var checkMicPermissionSync = false
@@ -57,6 +59,25 @@ struct AppSettingsData: Codable {
     var resizableAspectRatioHeight = 0
     var blockSleepSpamming = false
     var ignoreUnityKeyboardInitializationError = false
+    /// Asks PlayTools to unlock fixed-aspect iPhone apps for Smart Auto-Adapt and resizable windows.
+    var sdkShift = false
+    /// -1 automatic, -2 app default, otherwise 0/90/180/270.
+    var cameraRotation = -1
+    /// -1 automatic, 1 mirrored, 0 not mirrored.
+    var cameraFrontMirror = -1
+    var cameraBackMirror = -1
+    var mockLocationEnabled = false
+    var mockLocationLatitude = 39.9042
+    var mockLocationLongitude = 116.4074
+    var mockLocationName = ""
+    /// 0 follow system, 1 report a cool device that is not in Low Power Mode, 2 report Low Power Mode.
+    var powerStatePolicy = 1
+    var fpsOverlay = false
+
+    /// PlayTools owns the window in both the resizable mode and Smart Auto-Adapt.
+    var playToolsOwnsWindow: Bool {
+        resolution == 6 || resolution == 7
+    }
     /// When true, PlayCover writes a full-screen declaration into the app before launch.
     var overrideFullScreen = false
     /// Original Info.plist values saved while the full-screen override is applied.
@@ -94,6 +115,7 @@ struct AppSettingsData: Codable {
         rootWorkDir = try container.decodeIfPresent(Bool.self, forKey: .rootWorkDir) ?? true
         noKMOnInput = try container.decodeIfPresent(Bool.self, forKey: .noKMOnInput) ?? true
         enableScrollWheel = try container.decodeIfPresent(Bool.self, forKey: .enableScrollWheel) ?? true
+        scrollWheelSpeed = try container.decodeIfPresent(Float.self, forKey: .scrollWheelSpeed) ?? 4
         hideTitleBar = try container.decodeIfPresent(Bool.self, forKey: .hideTitleBar) ?? false
         floatingWindow = try container.decodeIfPresent(Bool.self, forKey: .floatingWindow) ?? false
         checkMicPermissionSync = try container.decodeIfPresent(Bool.self, forKey: .checkMicPermissionSync) ?? false
@@ -106,6 +128,16 @@ struct AppSettingsData: Codable {
         blockSleepSpamming = try container.decodeIfPresent(Bool.self, forKey: .blockSleepSpamming) ?? false
         ignoreUnityKeyboardInitializationError = try container.decodeIfPresent(
             Bool.self, forKey: .ignoreUnityKeyboardInitializationError) ?? false
+        sdkShift = try container.decodeIfPresent(Bool.self, forKey: .sdkShift) ?? false
+        cameraRotation = try container.decodeIfPresent(Int.self, forKey: .cameraRotation) ?? -1
+        cameraFrontMirror = try container.decodeIfPresent(Int.self, forKey: .cameraFrontMirror) ?? -1
+        cameraBackMirror = try container.decodeIfPresent(Int.self, forKey: .cameraBackMirror) ?? -1
+        mockLocationEnabled = try container.decodeIfPresent(Bool.self, forKey: .mockLocationEnabled) ?? false
+        mockLocationLatitude = try container.decodeIfPresent(Double.self, forKey: .mockLocationLatitude) ?? 39.9042
+        mockLocationLongitude = try container.decodeIfPresent(Double.self, forKey: .mockLocationLongitude) ?? 116.4074
+        mockLocationName = try container.decodeIfPresent(String.self, forKey: .mockLocationName) ?? ""
+        powerStatePolicy = try container.decodeIfPresent(Int.self, forKey: .powerStatePolicy) ?? 1
+        fpsOverlay = try container.decodeIfPresent(Bool.self, forKey: .fpsOverlay) ?? false
         overrideFullScreen = try container.decodeIfPresent(Bool.self, forKey: .overrideFullScreen) ?? false
         fullScreenOverrideStashed = try container.decodeIfPresent(Bool.self,
                                                                   forKey: .fullScreenOverrideStashed) ?? false

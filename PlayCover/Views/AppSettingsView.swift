@@ -124,6 +124,7 @@ struct AppSettingsCommonPage: View {
                     keymapScroll
                     keymapBuiltinMouse
                     keymapSensitivity
+                    keymapScrollSpeed
                 }
             }
             Section("settings.tab.graphics") {
@@ -141,6 +142,9 @@ struct AppSettingsCommonPage: View {
                             graphicsCustomAspect
                         }
                     }
+                    if settings.settings.playToolsOwnsWindow {
+                        graphicsSmartAdaptShift
+                    }
                     graphicsScaler
                 } else if settings.settings.resolution == 6 {
                     graphicsResizableAspect
@@ -152,6 +156,9 @@ struct AppSettingsCommonPage: View {
                 graphicsWindowFixMethod
                 graphicsOverrideFullScreen
                 graphicsRotation
+                if usesPlayTools && info[string: "NSCameraUsageDescription"] != nil {
+                    graphicsCamera
+                }
                 if usesPlayTools {
                     graphicsDisableSleep
                     graphicsHideTitleBar
@@ -201,6 +208,7 @@ struct AppSettingsCompatibilityPage: View {
     @State var showCustomPluginWarning = false
     @AppStorage("settings.customPluginsWarningShown") var hasShownCustomPluginWarning = false
     @State var applicationCategoryType: LSApplicationCategoryType
+    @State var showLocationPicker = false
 
     init(settings: AppSettings,
          closeView: Binding<Bool>,
@@ -232,6 +240,9 @@ struct AppSettingsCompatibilityPage: View {
                     applicationCategory
                 }
                 metalHUD
+                powerPolicy
+                fpsOverlay
+                mockLocation
                 lldb
                 lldbTerminal
                 rootWorkDir

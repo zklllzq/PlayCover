@@ -18,6 +18,7 @@
 		36B26B97288C724600859EFD /* UpdateSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B26B96288C724600859EFD /* UpdateSettings.swift */; };
 		5314D1EE26C402EC00A0A727 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5314D1ED26C402EC00A0A727 /* Shell.swift */; };
 		532644DE26E79E56002EA34D /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 532644E026E79E56002EA34D /* Localizable.strings */; };
+		A9E1D0052F20000100INF001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A9E1D0012F20000100INF001 /* InfoPlist.strings */; };
 		53D9DAF326C1849D0071959E /* PlayCoverError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D9DAF226C1849D0071959E /* PlayCoverError.swift */; };
 		8FE1556E4EDBF092442FD910 /* AlertPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE89391C189F2FEA45D200BE /* AlertPresenter.swift */; };
 		B540F497CAF49E74FB39B042 /* AppSigner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 955C4D02260E354E42B34075 /* AppSigner.swift */; };
@@ -26,6 +27,7 @@
 		AA334AB1334E9B9E723D2393 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF16901D398D21574B11B928 /* AppEnvironment.swift */; };
 		5BA489D14EB194CE9D15FCE6 /* KeymappingSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D52B36552A43FC87CB8072F6 /* KeymappingSettingsView.swift */; };
 		C6D5A895CCCD766861F8CC24 /* GraphicsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0F015FEDE04EDD890C42DD /* GraphicsSettingsView.swift */; };
+		A1B2C3D52F10000100LOC001 /* LocationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42F10000100LOC001 /* LocationPickerView.swift */; };
 		70A43218990CBC1EC80314C4 /* BypassesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F27EEFDF4E84134DFBD763F6 /* BypassesSettingsView.swift */; };
 		DEF00C2689CC8DC2C9B6440C /* MiscSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51E691B9DB88F6B4949DCA9B /* MiscSettingsView.swift */; };
 		00A7B2A2087C889661BB4996 /* InfoSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B4474A40197DAAE4AC0D04 /* InfoSettingsView.swift */; };
@@ -140,6 +142,9 @@
 		5314D1ED26C402EC00A0A727 /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
 		531D717926E8313100F4A7AB /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		532644E126E79E5C002EA34D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A9E1D0022F20000100INF001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A9E1D0032F20000100INF001 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A9E1D0042F20000100INF001 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		532644E226E7D9C4002EA34D /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		532644E326E80DD0002EA34D /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		532644E426E80E1A002EA34D /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -158,6 +163,7 @@
 		AF16901D398D21574B11B928 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		D52B36552A43FC87CB8072F6 /* KeymappingSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeymappingSettingsView.swift; sourceTree = "<group>"; };
 		3A0F015FEDE04EDD890C42DD /* GraphicsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphicsSettingsView.swift; sourceTree = "<group>"; };
+		A1B2C3D42F10000100LOC001 /* LocationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerView.swift; sourceTree = "<group>"; };
 		F27EEFDF4E84134DFBD763F6 /* BypassesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BypassesSettingsView.swift; sourceTree = "<group>"; };
 		51E691B9DB88F6B4949DCA9B /* MiscSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiscSettingsView.swift; sourceTree = "<group>"; };
 		64B4474A40197DAAE4AC0D04 /* InfoSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoSettingsView.swift; sourceTree = "<group>"; };
@@ -309,6 +315,7 @@
 				51E691B9DB88F6B4949DCA9B /* MiscSettingsView.swift */,
 				F27EEFDF4E84134DFBD763F6 /* BypassesSettingsView.swift */,
 				3A0F015FEDE04EDD890C42DD /* GraphicsSettingsView.swift */,
+				A1B2C3D42F10000100LOC001 /* LocationPickerView.swift */,
 				D52B36552A43FC87CB8072F6 /* KeymappingSettingsView.swift */,
 				B67BC7152C3951E500315011 /* KeymapView.swift */,
 				34775E742D493B54001586C2 /* CachedAsyncImageWrapper.swift */,
@@ -515,6 +522,7 @@
 				8783D00426B8C52E00171041 /* PlayCover.entitlements */,
 				8783D00026B8C52E00171041 /* Preview Content */,
 				532644E026E79E56002EA34D /* Localizable.strings */,
+				A9E1D0012F20000100INF001 /* InfoPlist.strings */,
 				928C01D7272DF1A2007EB2DF /* PlayCover-Bridging-Header.h */,
 			);
 			path = PlayCover;
@@ -661,6 +669,7 @@
 				AA719649287A0E2500623C15 /* default.yaml in Resources */,
 				8783D00226B8C52E00171041 /* Preview Assets.xcassets in Resources */,
 				532644DE26E79E56002EA34D /* Localizable.strings in Resources */,
+				A9E1D0052F20000100INF001 /* InfoPlist.strings in Resources */,
 				8783CFFF26B8C52E00171041 /* Assets.xcassets in Resources */,
 				349915332F8866A3005565D1 /* AppIcon.icon in Resources */,
 			);
@@ -794,6 +803,7 @@
 				AA334AB1334E9B9E723D2393 /* AppEnvironment.swift in Sources */,
 				5BA489D14EB194CE9D15FCE6 /* KeymappingSettingsView.swift in Sources */,
 				C6D5A895CCCD766861F8CC24 /* GraphicsSettingsView.swift in Sources */,
+				A1B2C3D52F10000100LOC001 /* LocationPickerView.swift in Sources */,
 				70A43218990CBC1EC80314C4 /* BypassesSettingsView.swift in Sources */,
 				DEF00C2689CC8DC2C9B6440C /* MiscSettingsView.swift in Sources */,
 				00A7B2A2087C889661BB4996 /* InfoSettingsView.swift in Sources */,
@@ -896,6 +906,16 @@
 			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
+		A9E1D0012F20000100INF001 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A9E1D0022F20000100INF001 /* en */,
+				A9E1D0032F20000100INF001 /* zh-Hans */,
+				A9E1D0042F20000100INF001 /* zh-Hant */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
@@ -978,7 +998,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 40001;
+				CURRENT_PROJECT_VERSION = 40002;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_ASSET_PATHS = "PlayCover/Preview\\ Content";
@@ -993,7 +1013,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 4.0.0;
+				MARKETING_VERSION = 4.0.0.02;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = (
 					"-ObjC",
@@ -1085,7 +1105,7 @@
 				CODE_SIGN_IDENTITY = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 40001;
+				CURRENT_PROJECT_VERSION = 40002;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "PlayCover/Preview\\ Content";
@@ -1100,7 +1120,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 4.0.0;
+				MARKETING_VERSION = 4.0.0.02;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_LDFLAGS = (
 					"-ObjC",
@@ -1192,7 +1212,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 40001;
+				CURRENT_PROJECT_VERSION = 40002;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "PlayCover/Preview\\ Content";
@@ -1207,7 +1227,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 4.0.0;
+				MARKETING_VERSION = 4.0.0.02;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_LDFLAGS = (
 					"-ObjC",

@@ -141,7 +141,7 @@ nonisolated enum Installer {
             }
         }
         if export {
-            try PlayTools.injectInIPA(app.executable, payload: app.url)
+            try await PlayTools.injectInIPA(app.executable, payload: app.url)
         } else if installPlayTools {
             try await PlayTools.installInIPA(app.executable)
         }

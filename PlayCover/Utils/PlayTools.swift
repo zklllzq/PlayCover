@@ -76,30 +76,20 @@ nonisolated enum PlayTools {
 
     @concurrent
     static func installInIPA(_ exec: URL) async throws {
-        var binary = try Data(contentsOf: exec)
-        try Macho.stripBinary(&binary)
+        // An existing load command is success. The injector reports that case as failure.
+        if try !loadCommandExists(in: exec, path: playToolsPath.path) {
+            try injectLoadCommand(into: exec, path: playToolsPath.path)
+        }
 
-        Inject.injectMachO(machoPath: exec.path,
-                           cmdType: .loadDylib,
-                           backup: false,
-                           injectPath: playToolsPath.path,
-                           finishHandle: { result in
-            if result {
-                do {
-                    let payload = exec.deletingLastPathComponent()
-                    try installPluginInIPA(payload)
+        let payload = exec.deletingLastPathComponent()
+        try installPluginInIPA(payload)
 
-                    let info = AppInfo(contentsOf: payload.appendingPathComponent("Info")
-                                                          .appendingPathExtension("plist"))
-                    try syncUserDylibs(bundleIdentifier: info.bundleIdentifier, into: exec)
+        let info = AppInfo(contentsOf: payload.appendingPathComponent("Info")
+                                              .appendingPathExtension("plist"))
+        try syncUserDylibs(bundleIdentifier: info.bundleIdentifier, into: exec)
 
-                    _ = try ensureGuestUIKit(in: exec)
-                    try Shell.signApp(exec)
-                } catch {
-                    reportError(error)
-                }
-            }
-        })
+        _ = try ensureGuestUIKit(in: exec)
+        try await Shell.signApp(exec)
     }
 
     static func installPluginInIPA(_ payload: URL) throws {
@@ -172,78 +162,50 @@ nonisolated enum PlayTools {
         return target
     }
 
-    static func injectInIPA(_ exec: URL, payload: URL) throws {
-        var binary = try Data(contentsOf: exec)
-        try Macho.stripBinary(&binary)
+    @concurrent
+    static func injectInIPA(_ exec: URL, payload: URL) async throws {
+        let playToolsLoad = "@executable_path/Frameworks/PlayTools.dylib"
+        if try !loadCommandExists(in: exec, path: playToolsLoad) {
+            try injectLoadCommand(into: exec, path: playToolsLoad)
+        }
 
-        Inject.injectMachO(machoPath: exec.path,
-                           cmdType: .loadDylib,
-                           backup: false,
-                           injectPath: "@executable_path/Frameworks/PlayTools.dylib",
-                           finishHandle: { result in
-            if result {
-                Task(priority: .background) {
-                    do {
-                        if !FileManager.default.fileExists(atPath: payload.appendingPathComponent("Frameworks").path) {
-                            try FileManager.default.createDirectory(
-                                at: payload.appendingPathComponent("Frameworks"),
-                                withIntermediateDirectories: true)
-                        }
+        let frameworks = payload.appendingPathComponent("Frameworks")
+        if !FileManager.default.fileExists(atPath: frameworks.path) {
+            try FileManager.default.createDirectory(at: frameworks, withIntermediateDirectories: true)
+        }
 
-                        let libraryTarget = payload.appendingPathComponent("Frameworks")
-                            .appendingPathComponent("PlayTools")
-                            .appendingPathExtension("dylib")
+        let libraryTarget = frameworks.appendingPathComponent("PlayTools").appendingPathExtension("dylib")
+        let tools = bundledPlayToolsFramework.appendingPathComponent("PlayTools")
+        if FileManager.default.fileExists(atPath: libraryTarget.path) {
+            try FileManager.default.removeItem(at: libraryTarget)
+        }
+        try FileManager.default.copyItem(at: tools, to: libraryTarget)
+        try libraryTarget.fixExecutable()
+        try installPluginInIPA(payload)
 
-                        let tools = bundledPlayToolsFramework
-                            .appendingPathComponent("PlayTools")
-
-                        if FileManager.default.fileExists(atPath: libraryTarget.path) {
-                            try FileManager.default.removeItem(at: libraryTarget)
-                        }
-                        try FileManager.default.copyItem(at: tools, to: libraryTarget)
-
-                        try libraryTarget.fixExecutable()
-                        try installPluginInIPA(payload)
-                        let guestTarget = payload.appendingPathComponent("Frameworks")
-                            .appendingPathComponent("GuestUIKit.dylib")
-                        if let bundled = bundledGuestUIKit() {
-                            if FileManager.default.fileExists(atPath: guestTarget.path) {
-                                try FileManager.default.removeItem(at: guestTarget)
-                            }
-                            try FileManager.default.copyItem(at: bundled, to: guestTarget)
-                            try guestTarget.fixExecutable()
-                        }
-                        _ = try ensureGuestUIKit(in: exec, loadPath: "@executable_path/Frameworks/GuestUIKit.dylib")
-                        try Shell.signApp(exec)
-                    } catch {
-                        reportError(error)
-                    }
-                }
+        let guestTarget = frameworks.appendingPathComponent("GuestUIKit.dylib")
+        if let bundled = bundledGuestUIKit() {
+            if FileManager.default.fileExists(atPath: guestTarget.path) {
+                try FileManager.default.removeItem(at: guestTarget)
             }
-        })
+            try FileManager.default.copyItem(at: bundled, to: guestTarget)
+            try guestTarget.fixExecutable()
+        }
+        _ = try ensureGuestUIKit(in: exec, loadPath: "@executable_path/Frameworks/GuestUIKit.dylib")
+        try await Shell.signApp(exec)
     }
 
     @concurrent
-    static func removeFromApp(_ exec: URL) async {
-        Inject.removeMachO(machoPath: exec.path,
-                           cmdType: .loadDylib,
-                           backup: false,
-                           injectPath: playToolsPath.path,
-                           finishHandle: { result in
-            if result {
-                do {
-                    let pluginsUrl = exec.deletingLastPathComponent()
-                        .appendingPathComponent("PlugIns")
+    static func removeFromApp(_ exec: URL) async throws {
+        if try loadCommandExists(in: exec, path: playToolsPath.path) {
+            try removeLoadCommand(from: exec, path: playToolsPath.path)
+        }
 
-                    if FileManager.default.fileExists(atPath: pluginsUrl.path) {
-                        try FileManager.default.removeItem(at: pluginsUrl)
-                    }
-                    try Shell.signApp(exec)
-                } catch {
-                    reportError(error)
-                }
-            }
-        })
+        let pluginsUrl = exec.deletingLastPathComponent().appendingPathComponent("PlugIns")
+        if FileManager.default.fileExists(atPath: pluginsUrl.path) {
+            try FileManager.default.removeItem(at: pluginsUrl)
+        }
+        try await Shell.signApp(exec)
     }
 
     static func installedInExec(atURL url: URL) throws -> Bool {
@@ -252,8 +214,7 @@ nonisolated enum PlayTools {
         if try Macho.installRoute(at: url) == .legacy32 {
             return false
         }
-        var binary = try Data(contentsOf: url)
-        try Macho.stripBinary(&binary)
+        let binary = try Macho.loadCommandImage(at: url)
         var result = false
         try _ = Macho.iterateLoadCommands(binary: binary) { offset, shouldSwap in
             let loadCommand = binary.extract(load_command.self, offset: offset, swapped: shouldSwap)
@@ -264,7 +225,8 @@ nonisolated enum PlayTools {
                                        offset: offset,
                                        commandSize: Int(dylibCommand.cmdsize),
                                        loadCommandString: dylibCommand.dylib.name)
-                if dylibName == playToolsPath.esc {
+                let injectedPath = playToolsPath.path
+                if dylibName == injectedPath || dylibName == injectedPath.esc {
                     result = true
                     return true
                 }
@@ -320,21 +282,45 @@ nonisolated enum PlayTools {
         if loadPath == nil {
             try installGuestUIKitOnSystem()
         }
-        if try machoLoadsGuestUIKit(executable, path: path) {
+        if try loadCommandExists(in: executable, path: path, suffix: "/\(guestUIKitName)") {
             return false
         }
+        try injectLoadCommand(into: executable, path: path)
+        return true
+    }
+
+    /// The injector calls `finishHandle` before returning. A missing load command that it refuses to
+    /// write is a failure. A command that is already present is handled by the caller.
+    private static func injectLoadCommand(into executable: URL, path: String) throws {
         var injected = false
         Inject.injectMachO(machoPath: executable.path,
                            cmdType: .loadDylib,
                            backup: false,
                            injectPath: path,
                            finishHandle: { injected = $0 })
-        return injected
+        guard injected else {
+            let name = URL(fileURLWithPath: path).lastPathComponent
+            throw "Failed to inject \(name) into \(executable.lastPathComponent)"
+        }
     }
 
-    private static func machoLoadsGuestUIKit(_ url: URL, path: String) throws -> Bool {
-        var binary = try Data(contentsOf: url)
-        try Macho.stripBinary(&binary)
+    private static func removeLoadCommand(from executable: URL, path: String) throws {
+        var removed = false
+        Inject.removeMachO(machoPath: executable.path,
+                           cmdType: .loadDylib,
+                           backup: false,
+                           injectPath: path,
+                           finishHandle: { removed = $0 })
+        guard removed else {
+            throw "Failed to remove PlayTools from \(executable.lastPathComponent)"
+        }
+    }
+
+    private static func loadCommandExists(in url: URL, path: String, suffix: String? = nil) throws -> Bool {
+        if (try? Macho.installRoute(at: url)) == .legacy32 {
+            return false
+        }
+        let binary = try Macho.loadCommandImage(at: url)
         var found = false
         try _ = Macho.iterateLoadCommands(binary: binary) { offset, shouldSwap in
             let loadCommand = binary.extract(load_command.self, offset: offset, swapped: shouldSwap)
@@ -344,7 +330,7 @@ nonisolated enum PlayTools {
                                    offset: offset,
                                    commandSize: Int(dylibCommand.cmdsize),
                                    loadCommandString: dylibCommand.dylib.name)
-            if dylibName == path || dylibName.hasSuffix("/\(guestUIKitName)") {
+            if dylibName == path || suffix.map({ dylibName.hasSuffix($0) }) == true {
                 found = true
                 return true
             }

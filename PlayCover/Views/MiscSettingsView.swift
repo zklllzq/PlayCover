@@ -31,6 +31,39 @@ extension AppSettingsCompatibilityPage {
         Toggle("settings.toggle.hud", isOn: $settings.settings.metalHUD)
     }
 
+    var powerPolicy: some View {
+        Picker("settings.picker.powerState", selection: $settings.settings.powerStatePolicy) {
+            Text("settings.picker.powerState.0").tag(0)
+            Text("settings.picker.powerState.1").tag(1)
+            Text("settings.picker.powerState.2").tag(2)
+        }
+        .pickerStyle(.menu)
+        .help("settings.picker.powerState.help")
+    }
+
+    var fpsOverlay: some View {
+        Toggle("settings.toggle.fpsOverlay", isOn: $settings.settings.fpsOverlay)
+            .help("settings.toggle.fpsOverlay.help")
+    }
+
+    var mockLocation: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("settings.toggle.mockLocation", isOn: $settings.settings.mockLocationEnabled)
+                .help("settings.toggle.mockLocation.help")
+            Button("settings.button.mockLocation") {
+                showLocationPicker = true
+            }
+            if !settings.settings.mockLocationName.isEmpty {
+                Text(settings.settings.mockLocationName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .sheet(isPresented: $showLocationPicker) {
+            LocationPickerView(settings: settings)
+        }
+    }
+
     var lldb: some View {
         Toggle("settings.toggle.lldb", isOn: $settings.openWithLLDB)
     }
@@ -164,14 +197,14 @@ extension AppSettingsCompatibilityPage {
     func installOrRemovePlayTools() {
         task = .playTools
         Task(priority: .userInitiated) {
-            if hasPlayTools ?? true {
-                await PlayTools.removeFromApp(app.executable)
-            } else {
-                do {
+            do {
+                if hasPlayTools ?? true {
+                    try await PlayTools.removeFromApp(app.executable)
+                } else {
                     try await PlayTools.installInIPA(app.executable)
-                } catch {
-                    Log.shared.error(error)
                 }
+            } catch {
+                Log.shared.error(error)
             }
 
             apps.filteredApps = []

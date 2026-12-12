@@ -62,6 +62,24 @@ struct MachoTests {
         #expect(sawCatalyst)
     }
 
+    @Test func fatCheckReadsTheArm64SliceHeader() throws {
+        let slice = Self.bigEndianBinary(platform: UInt32(PLATFORM_IOS), cryptid: 0)
+        let header = fat_header(magic: FAT_MAGIC, nfat_arch: 1)
+        let arch = fat_arch(cputype: CPU_TYPE_ARM64, cpusubtype: 0,
+                            offset: UInt32(MemoryLayout<fat_header>.size + MemoryLayout<fat_arch>.size),
+                            size: UInt32(slice.count), align: 0)
+        var fat = bytes(of: header)
+        fat.append(bytes(of: arch))
+        fat.append(slice)
+        fat.append(Data(count: 64))
+        let url = try temporaryFile(contents: fat)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        #expect(try Macho.installRoute(at: url) == .arm64)
+        #expect(try Macho.isMachoValidArch(url) == false)
+        #expect(try Macho.isMachoEncrypted(atURL: url) == false)
+    }
+
     @Test func installRouteLeavesNonArm64OffTheConverter() throws {
         let header = mach_header(magic: MH_MAGIC, cputype: CPU_TYPE_ARM, cpusubtype: 0,
                                  filetype: UInt32(MH_EXECUTE), ncmds: 0, sizeofcmds: 0, flags: 0)

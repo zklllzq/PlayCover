@@ -244,8 +244,7 @@ nonisolated enum Macho {
     }
 
     static func isMachoEncrypted(atURL url: URL) throws -> Bool {
-        var binary = try Data(contentsOf: url)
-        try stripBinary(&binary)
+        let binary = try MachoImage.loadCommandImage(at: url)
         let magic = binary.extract(UInt32.self)
         if magic == MH_MAGIC || magic == MH_CIGAM {
             return try encryptionCryptid32(binary) != 0
@@ -299,6 +298,11 @@ nonisolated enum Macho {
 }
 
 nonisolated extension Macho {
+    /// Header and load commands of the thin binary, or of the arm64 slice inside a fat binary.
+    static func loadCommandImage(at url: URL) throws -> Data {
+        try MachoImage.loadCommandImage(at: url)
+    }
+
     enum InstallRoute: Equatable {
         case arm64
         case legacy32
@@ -306,19 +310,22 @@ nonisolated extension Macho {
 
     /// Fat binaries without an arm64 slice, and any non-arm64 thin binary, stay off the 64-bit converter.
     static func installRoute(at url: URL) throws -> InstallRoute {
-        let data = try Data(contentsOf: url)
-        let magic = data.extract(UInt32.self)
+        let mapped = try Data(contentsOf: url, options: .mappedIfSafe)
+        guard mapped.count >= MemoryLayout<UInt32>.size else {
+            return .legacy32
+        }
+        let magic = mapped.extract(UInt32.self)
         if magic == FAT_MAGIC || magic == FAT_CIGAM {
-            var copy = data
-            do {
-                try stripBinary(&copy)
-            } catch PlayCoverError.failedToStripBinary {
+            if try MachoImage.arm64SliceRange(in: mapped) == nil {
                 return .legacy32
             }
             return .arm64
         }
         if magic == MH_MAGIC_64 || magic == MH_CIGAM_64 {
-            var header = data.extract(mach_header_64.self)
+            guard mapped.count >= MemoryLayout<mach_header_64>.size else {
+                throw PlayCoverError.appCorrupted
+            }
+            var header = mapped.extract(mach_header_64.self)
             if magic == MH_CIGAM_64 {
                 header = header.byteSwapped
             }
@@ -328,8 +335,7 @@ nonisolated extension Macho {
     }
 
     static func isMachoValidArch(_ url: URL) throws -> Bool {
-        var binary = try Data(contentsOf: url)
-        try stripBinary(&binary)
+        let binary = try MachoImage.loadCommandImage(at: url)
         var result = false
         _ = try iterateLoadCommands(binary: binary) { offset, shouldSwap in
             let loadCommand = binary.extract(load_command.self,
@@ -413,6 +419,93 @@ extension build_version_command: MachOByteSwappable {
         build_version_command(cmd: cmd.byteSwapped, cmdsize: cmdsize.byteSwapped,
                               platform: platform.byteSwapped, minos: minos.byteSwapped,
                               sdk: sdk.byteSwapped, ntools: ntools.byteSwapped)
+    }
+}
+
+/// Reads just the Mach-O header and load commands. A fat file contributes its arm64 slice only.
+private nonisolated enum MachoImage {
+    static func loadCommandImage(at url: URL) throws -> Data {
+        let mapped = try Data(contentsOf: url, options: .mappedIfSafe)
+        guard mapped.count >= MemoryLayout<UInt32>.size else {
+            throw PlayCoverError.appCorrupted
+        }
+        let magic = mapped.extract(UInt32.self)
+        if magic == FAT_MAGIC || magic == FAT_CIGAM {
+            guard let slice = try arm64SliceRange(in: mapped) else {
+                throw PlayCoverError.failedToStripBinary
+            }
+            return try commandPrefix(of: mapped, range: slice)
+        }
+        return try commandPrefix(of: mapped, range: 0..<mapped.count)
+    }
+
+    /// `nil` when the fat table has no arm64 entry.
+    static func arm64SliceRange(in data: Data) throws -> Range<Int>? {
+        let headerSize = MemoryLayout<fat_header>.size
+        let archSize = MemoryLayout<fat_arch>.size
+        guard data.count >= headerSize, archSize > 0 else {
+            throw PlayCoverError.appCorrupted
+        }
+        var header = data.extract(fat_header.self)
+        let shouldSwap = header.magic == FAT_CIGAM
+        if shouldSwap {
+            header = header.byteSwapped
+        }
+        guard header.nfat_arch <= UInt32((data.count - headerSize) / archSize) else {
+            throw PlayCoverError.appCorrupted
+        }
+        var offset = headerSize
+        for _ in 0..<header.nfat_arch {
+            let arch = data.extract(fat_arch.self, offset: offset, swapped: shouldSwap)
+            if arch.cputype == CPU_TYPE_ARM64 {
+                let sliceStart = Int(arch.offset)
+                let sliceSize = Int(arch.size)
+                guard sliceStart <= data.count, sliceSize <= data.count - sliceStart else {
+                    throw PlayCoverError.appCorrupted
+                }
+                return sliceStart..<(sliceStart + sliceSize)
+            }
+            offset += archSize
+        }
+        return nil
+    }
+
+    /// Copies the header and load commands, plus one trailing byte when the slice has it.
+    /// `iterateLoadCommands` rejects a buffer that ends exactly on the last command.
+    private static func commandPrefix(of data: Data, range: Range<Int>) throws -> Data {
+        let start = range.lowerBound
+        let available = range.count
+        guard start >= 0, available >= 4, range.upperBound <= data.count else {
+            throw PlayCoverError.appCorrupted
+        }
+        let magic = data.extract(UInt32.self, offset: start)
+        let headerSize: Int
+        let commandBytes: Int
+        if magic == MH_MAGIC_64 || magic == MH_CIGAM_64 {
+            headerSize = MemoryLayout<mach_header_64>.size
+            guard available >= headerSize else { throw PlayCoverError.appCorrupted }
+            var header = data.extract(mach_header_64.self, offset: start)
+            if magic == MH_CIGAM_64 {
+                header = header.byteSwapped
+            }
+            commandBytes = Int(header.sizeofcmds)
+        } else if magic == MH_MAGIC || magic == MH_CIGAM {
+            headerSize = MemoryLayout<mach_header>.size
+            guard available >= headerSize else { throw PlayCoverError.appCorrupted }
+            var header = data.extract(mach_header.self, offset: start)
+            if magic == MH_CIGAM {
+                header = header.byteSwapped
+            }
+            commandBytes = Int(header.sizeofcmds)
+        } else {
+            let take = min(available, MemoryLayout<mach_header_64>.size)
+            return Data(data[start..<(start + take)])
+        }
+        if commandBytes > available - headerSize {
+            return Data(data[start..<(start + headerSize)])
+        }
+        let need = min(available, headerSize + commandBytes + 1)
+        return Data(data[start..<(start + need)])
     }
 }
 

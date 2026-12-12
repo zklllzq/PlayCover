@@ -517,6 +517,9 @@ SWIFT_CLASS("_TtC9PlayTools8PlayInfo")
 @interface PlayInfo : NSObject
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) BOOL isUnrealEngine;)
 + (BOOL)isUnrealEngine SWIFT_WARN_UNUSED_RESULT;
+/// Policy 1 reports a cool device that is not in Low Power Mode. Policy 2 reports Low Power Mode.
+/// Policy 0 leaves the process values unchanged.
++ (void)installPowerStateHooksIfNeeded;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 
@@ -541,17 +544,18 @@ SWIFT_CLASS("_TtC9PlayTools14PlayKeychainDB")
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 
+@class UIWindow;
 SWIFT_CLASS("_TtC9PlayTools10PlayScreen")
 @interface PlayScreen : NSObject
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) PlayScreen * _Nonnull shared;)
 + (PlayScreen * _Nonnull)shared SWIFT_WARN_UNUSED_RESULT;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 + (CGRect)frame:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
 + (CGRect)bounds:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
 + (CGRect)nativeBounds:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
 + (NSInteger)width:(NSInteger)size SWIFT_WARN_UNUSED_RESULT;
 + (NSInteger)height:(NSInteger)size SWIFT_WARN_UNUSED_RESULT;
 + (CGSize)sizeAspectRatio:(CGSize)size SWIFT_WARN_UNUSED_RESULT;
-@property (nonatomic, readonly) CGRect screenRect;
 + (CGRect)frameReversedDefault:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
 + (CGRect)frameDefault:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
 + (CGRect)boundsDefault:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
@@ -559,7 +563,18 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) PlayScreen *
 + (CGSize)sizeAspectRatioDefault:(CGSize)size SWIFT_WARN_UNUSED_RESULT;
 + (CGRect)frameInternalDefault:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
 + (CGRect)boundsResizable:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
-- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) CGFloat reportedNativeScale;)
++ (CGFloat)reportedNativeScale SWIFT_WARN_UNUSED_RESULT;
++ (CGRect)nativeBoundsResizable:(CGRect)rect SWIFT_WARN_UNUSED_RESULT;
++ (void)onWindowLayoutSubviews:(UIWindow * _Nonnull)window;
++ (void)onViewControllerLayout:(UIViewController * _Nonnull)viewController;
++ (BOOL)interceptWindowSetFrame:(UIWindow * _Nonnull)window frame:(CGRect)frame SWIFT_WARN_UNUSED_RESULT;
++ (BOOL)interceptWindowSetBounds:(UIWindow * _Nonnull)window bounds:(CGRect)bounds SWIFT_WARN_UNUSED_RESULT;
++ (void)onWindowWillSetRootViewController:(UIWindow * _Nonnull)window;
++ (void)onWindow:(UIWindow * _Nonnull)window didAddSubview:(UIView * _Nonnull)subview;
++ (id _Nullable)resolvedMainBundleInfoValue:(id _Nullable)original forKey:(NSString * _Nonnull)key SWIFT_WARN_UNUSED_RESULT;
++ (NSDictionary * _Nullable)resolvedMainBundleInfoDictionary:(NSDictionary * _Nullable)original SWIFT_WARN_UNUSED_RESULT;
+@property (nonatomic, readonly) CGRect screenRect;
 @end
 
 SWIFT_CLASS("_TtC9PlayTools12PlaySettings")
@@ -572,6 +587,9 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) PlaySettings
 @property (nonatomic) CGFloat windowSizeWidth;
 @property (nonatomic) BOOL inverseScreenValues;
 @property (nonatomic) BOOL adaptiveDisplay;
+@property (nonatomic) NSInteger resolution;
+@property (nonatomic) BOOL smartAdaptive;
+@property (nonatomic) BOOL dynamicWindowMode;
 @property (nonatomic) BOOL resizableWindow;
 @property (nonatomic, strong) NSString * _Nonnull deviceModel;
 @property (nonatomic, strong) NSString * _Nonnull oemID;
@@ -590,6 +608,16 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) PlaySettings
 @property (nonatomic) BOOL disableBuiltinMouse;
 @property (nonatomic) BOOL blockSleepSpamming;
 @property (nonatomic) BOOL ignoreUnityKeyboardInitializationError;
+@property (nonatomic) BOOL sdkShift;
+@property (nonatomic) NSInteger cameraRotation;
+@property (nonatomic) NSInteger cameraFrontMirror;
+@property (nonatomic) NSInteger cameraBackMirror;
+@property (nonatomic) BOOL mockLocationEnabled;
+@property (nonatomic) double mockLocationLatitude;
+@property (nonatomic) double mockLocationLongitude;
+/// 1 keeps today’s behavior: the game is told the device is cool and not in Low Power Mode.
+@property (nonatomic) NSInteger powerStatePolicy;
+@property (nonatomic) BOOL fpsOverlay;
 @end
 
 @class NSURL;
@@ -599,6 +627,7 @@ SWIFT_PROTOCOL_NAMED("Plugin")
 @property (nonatomic, readonly) NSInteger screenCount;
 @property (nonatomic, readonly) CGPoint mousePoint;
 @property (nonatomic, readonly) CGRect windowFrame;
+@property (nonatomic, readonly) CGRect contentLayoutRect;
 @property (nonatomic, readonly) CGRect mainScreenFrame;
 @property (nonatomic, readonly) BOOL isMainScreenEqualToFirst;
 @property (nonatomic, readonly) BOOL isFullscreen;
@@ -614,13 +643,13 @@ SWIFT_PROTOCOL_NAMED("Plugin")
 - (void)setupScrollWheel:(BOOL (^ _Nonnull)(CGFloat, CGFloat))onMoved;
 - (NSURL * _Nullable)urlForApplicationWithBundleIdentifier:(NSString * _Nonnull)value SWIFT_WARN_UNUSED_RESULT;
 - (void)setMenuBarVisible:(BOOL)value;
+- (void)applyWindowAspectLockWithWidth:(CGFloat)width height:(CGFloat)height minWidth:(CGFloat)minWidth minHeight:(CGFloat)minHeight;
+- (void)clearWindowAspectLockWithMinWidth:(CGFloat)minWidth minHeight:(CGFloat)minHeight;
 @end
 
 @interface NSProcessInfo (SWIFT_EXTENSION(PlayTools))
 @property (nonatomic, readonly) BOOL isMacCatalystApp;
 @property (nonatomic, readonly) BOOL isiOSAppOnMac;
-@property (nonatomic, readonly) NSProcessInfoThermalState thermalState;
-@property (nonatomic, readonly) BOOL isLowPowerModeEnabled;
 @end
 
 SWIFT_CLASS("_TtC9PlayTools8RingView")

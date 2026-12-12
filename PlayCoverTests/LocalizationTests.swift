@@ -8,7 +8,8 @@ import Testing
 @testable import PlayCover
 
 /// A key missing from a table is shown to users as the raw key, so every localization must carry
-/// every English key (an English fallback is acceptable until someone translates it).
+/// every English key. Simplified and Traditional Chinese must be real translations, including
+/// product names. The visible wording cannot stay in English.
 struct LocalizationTests {
     nonisolated private static let bundle = Bundle(for: AppEnvironment.self)
 
@@ -46,13 +47,26 @@ struct LocalizationTests {
         }
     }
 
+    private static func containsHan(_ value: String) -> Bool {
+        value.unicodeScalars.contains { scalar in
+            (0x3400...0x4DBF).contains(scalar.value) || (0x4E00...0x9FFF).contains(scalar.value)
+        }
+    }
+
     @Test(arguments: ["zh-Hans", "zh-Hant"])
-    func chineseHasRealTranslationsForRecentSettings(_ localization: String) throws {
+    func everyVisibleStringHasChinese(_ localization: String) throws {
         let english = try Self.table("en")
         let chinese = try Self.table(localization)
-        for key in ["playapp.keymap", "settings.toggle.disableBuiltinMouse", "settings.customPlugins.title"] {
-            #expect(chinese[key] != nil)
-            #expect(chinese[key] != english[key], "\(localization) still uses English for \(key)")
+        var failures: [String] = []
+        for key in english.keys.sorted() {
+            guard let value = chinese[key] else {
+                failures.append("\(key) missing")
+                continue
+            }
+            if value == english[key] || !Self.containsHan(value) {
+                failures.append(key)
+            }
         }
+        #expect(failures.isEmpty, "\(localization) still shows English for \(failures)")
     }
 }

@@ -1,0 +1,4 @@
+CFBundleDisplayName = "游匣";
+CFBundleName = "游匣";
+NSSystemAdministrationUsageDescription = "游匣需要读取文件才能保存应用。";
+NSHumanReadableCopyright = "版权所有 © 游匣社区版";

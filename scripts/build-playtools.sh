@@ -2,12 +2,12 @@
 # Build PlayTools from a local checkout and vendor it as ThirdParty/PlayTools/PlayTools.xcframework.
 #
 # Usage: scripts/build-playtools.sh
-#   PLAYTOOLS_DIR  PlayTools checkout to build (default: ../PlayTools next to this repo)
+#   PLAYTOOLS_DIR  PlayTools project to build (default: PlayTools/ inside this repo)
 #   ALLOW_DIRTY=1  build even if the checkout has uncommitted changes
 set -eu
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PLAYTOOLS_DIR="${PLAYTOOLS_DIR:-$REPO_ROOT/../PlayTools}"
+PLAYTOOLS_DIR="${PLAYTOOLS_DIR:-$REPO_ROOT/PlayTools}"
 OUTPUT_DIR="$REPO_ROOT/ThirdParty/PlayTools"
 XCFRAMEWORK="$OUTPUT_DIR/PlayTools.xcframework"
 VERSION_FILE="$OUTPUT_DIR/PlayTools.version.json"
@@ -18,11 +18,21 @@ if [ ! -d "$PLAYTOOLS_DIR/PlayTools.xcodeproj" ]; then
 fi
 PLAYTOOLS_DIR="$(cd "$PLAYTOOLS_DIR" && pwd)"
 
-commit="$(git -C "$PLAYTOOLS_DIR" rev-parse HEAD)"
-branch="$(git -C "$PLAYTOOLS_DIR" rev-parse --abbrev-ref HEAD)"
-remote="$(git -C "$PLAYTOOLS_DIR" config "branch.$branch.remote" || echo origin)"
-source_url="$(git -C "$PLAYTOOLS_DIR" remote get-url "$remote" 2>/dev/null || echo unknown)"
-if [ -n "$(git -C "$PLAYTOOLS_DIR" status --porcelain)" ]; then
+toplevel="$(git -C "$PLAYTOOLS_DIR" rev-parse --show-toplevel)"
+if [ "$toplevel" = "$PLAYTOOLS_DIR" ]; then
+    commit="$(git -C "$PLAYTOOLS_DIR" rev-parse HEAD)"
+    branch="$(git -C "$PLAYTOOLS_DIR" rev-parse --abbrev-ref HEAD)"
+    remote="$(git -C "$PLAYTOOLS_DIR" config "branch.$branch.remote" || echo origin)"
+    source_url="$(git -C "$PLAYTOOLS_DIR" remote get-url "$remote" 2>/dev/null || echo unknown)"
+    dirty_status="$(git -C "$PLAYTOOLS_DIR" status --porcelain)"
+else
+    # PlayTools lives inside this repository, so record that checkout, not a sibling clone.
+    commit="$(git -C "$REPO_ROOT" rev-parse HEAD)"
+    branch="$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD)"
+    source_url="PlayTools"
+    dirty_status="$(git -C "$REPO_ROOT" status --porcelain -- PlayTools)"
+fi
+if [ -n "$dirty_status" ]; then
     dirty=true
     if [ "${ALLOW_DIRTY:-0}" != "1" ]; then
         echo "error: $PLAYTOOLS_DIR has uncommitted changes; commit them or rerun with ALLOW_DIRTY=1" >&2

@@ -1,0 +1,4 @@
+CFBundleDisplayName = "遊匣";
+CFBundleName = "遊匣";
+NSSystemAdministrationUsageDescription = "遊匣需要讀取檔案才能儲存應用。";
+NSHumanReadableCopyright = "版權所有 © 遊匣社群版";

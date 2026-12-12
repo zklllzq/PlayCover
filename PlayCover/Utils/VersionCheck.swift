@@ -34,8 +34,10 @@ class VersionCheck {
         }
     }
 
+    /// Uses source metadata already in memory. Refreshing IPA sources continues on its own and must not
+    /// delay launching an installed app.
+    @MainActor
     func checkNewVersion(myApp: PlayApp) async -> Bool {
-        await StoreVM.shared.awaitResolveSources()
         let storeApp = StoreVM.shared.sourcesApps
         if let app = storeApp.first(where: {$0.bundleID == myApp.info.bundleIdentifier}) {
             if myApp.info.bundleVersion.compare(app.version, options: .numeric) == .orderedAscending {

@@ -10,17 +10,17 @@ import SwiftUI
 extension AppSettingsCommonPage {
     var graphicsDevice: some View {
         Picker("settings.picker.iosDevice", selection: $settings.settings.iosDeviceModel) {
-            Text("iPad Pro (12.9-inch) (1st gen) | A9X | 4GB").tag("iPad6,7")
-            Text("iPad Pro (12.9-inch) (3rd gen) | A12X | 4GB").tag("iPad8,6")
-            Text("iPad Pro (12.9-inch) (5th gen) | M1 | 8GB").tag("iPad13,8")
-            Text("iPad Pro (12.9-inch) (6th gen) | M2 | 8GB").tag("iPad14,5")
-            Text("iPad Pro (13-inch) (7th gen) | M4 | 8GB").tag("iPad16,6")
-            Text("iPad Pro (13-inch) (8th gen) | M5 | 16GB").tag("iPad17,4")
+            Text("settings.device.iPad6,7").tag("iPad6,7")
+            Text("settings.device.iPad8,6").tag("iPad8,6")
+            Text("settings.device.iPad13,8").tag("iPad13,8")
+            Text("settings.device.iPad14,5").tag("iPad14,5")
+            Text("settings.device.iPad16,6").tag("iPad16,6")
+            Text("settings.device.iPad17,4").tag("iPad17,4")
             Divider()
-            Text("iPhone 13 Pro Max | A15 | 6GB").tag("iPhone14,3")
-            Text("iPhone 14 Pro Max | A16 | 6GB").tag("iPhone15,3")
-            Text("iPhone 15 Pro Max | A17 Pro | 8GB").tag("iPhone16,2")
-            Text("iPhone 16 Pro Max | A18 Pro | 8GB").tag("iPhone17,2")
+            Text("settings.device.iPhone14,3").tag("iPhone14,3")
+            Text("settings.device.iPhone15,3").tag("iPhone15,3")
+            Text("settings.device.iPhone16,2").tag("iPhone16,2")
+            Text("settings.device.iPhone17,2").tag("iPhone17,2")
         }
         .pickerStyle(.menu)
     }
@@ -54,6 +54,9 @@ extension AppSettingsCommonPage {
                 Text("4K").tag(4)
                 Text("settings.picker.adaptiveRes.5").tag(5)
                 Text("settings.picker.adaptiveRes.6").tag(6)
+                if usesPlayTools || settings.settings.resolution == 7 {
+                    Text("settings.picker.adaptiveRes.7").tag(7)
+                }
             }
             .labelsHidden()
             .pickerStyle(.menu)
@@ -139,10 +142,42 @@ extension AppSettingsCommonPage {
         .help("settings.picker.windowFixMethod.help")
     }
 
+    var graphicsSmartAdaptShift: some View {
+        CaptionedToggle(title: "settings.toggle.sdkShift",
+                        isOn: $settings.settings.sdkShift,
+                        help: "settings.toggle.sdkShift.help")
+    }
+
+    var graphicsCamera: some View {
+        Group {
+            Picker("settings.picker.cameraRotation", selection: $settings.settings.cameraRotation) {
+                Text("settings.picker.cameraRotation.auto").tag(-1)
+                Text("settings.picker.cameraRotation.app").tag(-2)
+                Text("0°").tag(0)
+                Text("90°").tag(90)
+                Text("180°").tag(180)
+                Text("270°").tag(270)
+            }
+            .pickerStyle(.menu)
+            Picker("settings.picker.cameraFrontMirror", selection: $settings.settings.cameraFrontMirror) {
+                Text("settings.picker.cameraMirror.auto").tag(-1)
+                Text("settings.picker.cameraMirror.on").tag(1)
+                Text("settings.picker.cameraMirror.off").tag(0)
+            }
+            .pickerStyle(.menu)
+            Picker("settings.picker.cameraBackMirror", selection: $settings.settings.cameraBackMirror) {
+                Text("settings.picker.cameraMirror.auto").tag(-1)
+                Text("settings.picker.cameraMirror.on").tag(1)
+                Text("settings.picker.cameraMirror.off").tag(0)
+            }
+            .pickerStyle(.menu)
+        }
+    }
+
     var graphicsOverrideFullScreen: some View {
         CaptionedToggle(title: "settings.toggle.overrideFullScreen",
                         isOn: $settings.settings.overrideFullScreen,
-                        caption: settings.settings.resolution == 6
+                        caption: settings.settings.playToolsOwnsWindow
                             ? "settings.subtitle.resizableBlocksFullScreen" : nil,
                         help: "settings.toggle.overrideFullScreen.help")
     }
@@ -192,6 +227,10 @@ extension AppSettingsCommonPage {
         case 5:
             width = customWidth
             height = customHeight
+        case 7:
+            settings.settings.customScaler = customScaler
+            showResolutionWarning = false
+            return
         default:
             height = 1080
             width = 1920

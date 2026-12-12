@@ -1,0 +1,4 @@
+CFBundleDisplayName = "PlayCover";
+CFBundleName = "PlayCover";
+NSSystemAdministrationUsageDescription = "PlayCover needs to read files to save apps";
+NSHumanReadableCopyright = "Copyright © PlayCover Community Edition";

@@ -74,7 +74,7 @@ enum AppSigner {
         let currentOrientations = info["UISupportedInterfaceOrientations~ipad"] as? [String]
         let currentFullScreen = info["UIRequiresFullScreen"] as? Bool
         let alreadyForced = currentFullScreen == true && currentOrientations == forcedOrientations
-        let wantsOverride = app.settings.settings.overrideFullScreen && app.settings.settings.resolution != 6
+        let wantsOverride = app.settings.settings.overrideFullScreen && !app.settings.settings.playToolsOwnsWindow
 
         var stored = app.settings.settings
         var changed = false

@@ -45,4 +45,23 @@ extension AppSettingsCommonPage {
             }
         }
     }
+
+    var keymapScrollSpeed: some View {
+        LabeledContent {
+            Slider(value: $settings.settings.scrollWheelSpeed, in: 0.25...10)
+                .disabled(!settings.settings.keymapping || !settings.settings.enableScrollWheel)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(String(format: NSLocalizedString("settings.slider.scrollWheelSpeed", comment: ""),
+                            Double(settings.settings.scrollWheelSpeed)))
+                if !settings.settings.keymapping || !settings.settings.enableScrollWheel {
+                    Text("settings.subtitle.needsScrollWheel")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .help("settings.slider.scrollWheelSpeed.help")
+    }
 }

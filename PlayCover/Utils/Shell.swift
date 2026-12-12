@@ -49,7 +49,7 @@ nonisolated enum Shell {
         for await code in exits {
             status = code
         }
-        let text = String(data: await output, encoding: .utf8) ?? "Shell error occured"
+        let text = String(data: await output, encoding: .utf8) ?? "Shell error occurred"
         if print {
             await Log.shared.log(text)
         }
@@ -141,7 +141,7 @@ nonisolated enum Shell {
         try process.run()
 
         let output = try pipe.fileHandleForReading.readToEnd() ?? Data()
-        let text = String(data: output, encoding: .utf8) ?? "Shell error occured"
+        let text = String(data: output, encoding: .utf8) ?? "Shell error occurred"
         if print {
             Task { @MainActor in
                 Log.shared.log(text)
